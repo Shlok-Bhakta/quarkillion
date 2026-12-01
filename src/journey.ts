@@ -18,13 +18,10 @@ export const POINTS_PER_STOP = 100;
 const clampLevel = (level: number) => Math.min(DEEPEST, Math.max(0, level));
 
 export const depthOf = (tiers: (number | null)[]) => clampLevel(scoreOf(tiers) / POINTS_PER_STOP);
-export const stopAt = (level: number) => STOPS[Math.round(clampLevel(level))];
-
-export function nextStop(score: number): { name: string; points: number } | null {
-  const index = Math.floor(score / POINTS_PER_STOP) + 1;
-  if (index > DEEPEST) return null;
-  return { name: STOPS[index].name, points: index * POINTS_PER_STOP - score };
-}
+const stopIndex = (level: number) => Math.floor(clampLevel(level) + 0.001);
+export const stopAt = (level: number) => STOPS[Math.min(DEEPEST, stopIndex(level))];
+export const nextStopAt = (level: number) => STOPS[Math.min(DEEPEST, stopIndex(level) + 1)];
+export const towardNext = (level: number) => (level >= DEEPEST ? 1 : clampLevel(level) - stopIndex(level));
 
 export function fieldAt(level: number): number {
   const at = clampLevel(level);

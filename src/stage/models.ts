@@ -173,7 +173,7 @@ function tree(c: Palette): Model {
   const leafColors: number[] = [];
   const centres: Vector3[] = [];
   for (const [i, { at, angle }] of tips.entries()) {
-    for (let k = 0; k < 3; k++) {
+    for (let k = 0; k < 2; k++) {
       const turn = angle + (scatter(i * 3 + k, 41) - 0.5) * 2.4;
       const size = 0.035 + scatter(i * 3 + k, 42) * 0.03;
       const centre = at.clone().add(new Vector3((scatter(i * 3 + k, 43) - 0.5) * 0.12, (scatter(i * 3 + k, 44) - 0.5) * 0.12, (scatter(i * 3 + k, 45) - 0.5) * 0.12));
@@ -188,8 +188,8 @@ function tree(c: Palette): Model {
       }
     }
   }
-  b.add(new LineSegments(b.tinted(leaves, leafColors), b.line({ color: c.lime, opacity: 0.42 }, true)));
-  b.add(new Points(b.path(centres), b.dots({ color: c.lime, opacity: 0.28 }, 0.03)));
+  b.add(new LineSegments(b.tinted(leaves, leafColors), b.line({ color: c.lime, opacity: 0.24 }, true)));
+  b.add(new Points(b.path(centres), b.dots({ color: c.lime, opacity: 0.16 }, 0.03)));
 
   const fruit = Array.from({ length: 7 }, (_, i) => tips[Math.floor(((i + 0.5) / 7) * tips.length)].at);
   for (const at of fruit) {
@@ -483,8 +483,11 @@ function atom(c: Palette): Model {
   }
   const core = b.add(new Group());
   core.scale.setScalar(1 / ZOOMS[5]);
-  for (const [i, spot] of nucleonSpots().entries()) b.add(b.ball(NUCLEON_RADIUS, { color: i % 2 === 0 ? c.orange : c.phosphor, opacity: 0.9 }), core).position.copy(spot);
-  b.add(b.ball(0.07, { color: c.amber, opacity: 0.25 }));
+  for (const [i, spot] of nucleonSpots().entries()) {
+    const proton = i % 2 === 0;
+    b.add(b.wireBall(NUCLEON_RADIUS, 1, { color: proton ? c.orange : c.phosphor, opacity: proton ? 0.5 : 0.28 }), core).position.copy(spot);
+    b.add(b.ball(NUCLEON_RADIUS * 0.98, { color: proton ? c.orange : c.phosphor, opacity: proton ? 0.1 : 0.04 }), core).position.copy(spot);
+  }
   b.add(new Points(b.cloud(900, (i) => inBall(i + 90, 1.05)), b.dots({ color: c.teal, opacity: 0.16 }, 0.014)));
   return {
     group: b.group,

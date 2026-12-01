@@ -1,6 +1,6 @@
 import { motion, useMotionValueEvent, useTransform } from "motion/react";
 import { useState, type CSSProperties, type ReactNode } from "react";
-import { fieldAt, lengthText, nextStop, stopAt, STOPS } from "./journey.ts";
+import { fieldAt, lengthText, nextStopAt, stopAt, towardNext } from "./journey.ts";
 import { useStage } from "./stage/StageProvider.tsx";
 
 const HELIX = Array.from({ length: 41 }, (_, i) => {
@@ -116,31 +116,24 @@ export function Focus({ className, children, style }: { className?: string; chil
   );
 }
 
-export function DepthHud({ score, lost = false }: { score: number | null; lost?: boolean }) {
+export function DepthHud({ lost = false }: { lost?: boolean }) {
   const { depth } = useStage();
   const name = useTransform(depth, (level): string => stopAt(level).name);
   const field = useTransform(depth, (level) => lengthText(fieldAt(level)));
-  const next = score === null ? null : nextStop(score);
+  const toward = useTransform(depth, towardNext);
+  const next = useTransform(depth, (level): string => nextStopAt(level).name);
   return (
     <div className="hud" data-lost={lost || undefined}>
       <div className="hud-here">
-        <motion.strong>{lost ? "No signal" : name}</motion.strong>
+        <motion.strong>{lost ? "✕" : name}</motion.strong>
         <motion.span aria-label="Field of view">{field}</motion.span>
       </div>
-      {score !== null && <span className="hud-next">{next ? `${next.name} in ${next.points}` : "As deep as it goes"}</span>}
+      <div className="hud-gauge" aria-hidden="true">
+        <span className="hud-bar">
+          <motion.span style={{ scaleX: toward }} />
+        </span>
+        <motion.small>{next}</motion.small>
+      </div>
     </div>
-  );
-}
-
-export function JourneyStrip() {
-  return (
-    <ol className="strip" aria-label="The zoom, from start to the bottom">
-      {STOPS.map((stop, i) => (
-        <li key={stop.name}>
-          <span>{stop.name}</span>
-          {i > 0 && <small>{i * 100}</small>}
-        </li>
-      ))}
-    </ol>
   );
 }

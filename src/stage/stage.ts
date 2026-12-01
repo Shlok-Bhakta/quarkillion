@@ -15,7 +15,7 @@ const FIELD_OF_VIEW = 38;
 const MODEL_REACH = 1.12;
 const FOLLOW = 5.5;
 const MAX_PIXEL_RATIO = 1.5;
-const BLOOM = { strength: 0.9, radius: 0.7, threshold: 0.3 };
+const BLOOM = { strength: 0.8, radius: 0.65, threshold: 0.38 };
 const SCANLINE_PX = 3;
 
 const smooth = (from: number, to: number, x: number) => {
@@ -30,8 +30,9 @@ function logZoomAt(level: number): number {
   return LOG_ZOOM[from] + (LOG_ZOOM[from + 1] - LOG_ZOOM[from]) * (at - from);
 }
 
-function alphaOf(ahead: number): number {
-  return ahead >= 0 ? 1 - smooth(0.55, 1.25, ahead) : 1 - smooth(0.3, 1, -ahead);
+function alphaOf(ahead: number, scale: number): number {
+  if (ahead < 0) return 1 - smooth(0.3, 1, -ahead);
+  return (1 - smooth(0, 1.05, ahead)) * Math.pow(Math.min(1, scale), 0.75);
 }
 
 const NOISE = `
@@ -285,10 +286,10 @@ export class Stage {
     this.renderer.setClearColor(this.background);
 
     for (const [i, model] of this.models.entries()) {
-      const alpha = alphaOf(i - this.level) * (1 - 0.7 * this.fuzz);
+      const scale = Math.exp(zoom - LOG_ZOOM[i]);
+      const alpha = alphaOf(i - this.level, scale) * (1 - 0.7 * this.fuzz);
       model.group.visible = alpha > 0.004;
       if (!model.group.visible) continue;
-      const scale = Math.exp(zoom - LOG_ZOOM[i]);
       model.group.scale.setScalar(scale);
       for (const { material, size } of model.sizes) material.size = size * scale;
       for (const { material, opacity } of model.fades) material.opacity = opacity * alpha;

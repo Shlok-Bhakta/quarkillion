@@ -2,7 +2,7 @@ import { AnimatePresence, motion } from "motion/react";
 import { useEffect, useMemo, useRef, useState, type CSSProperties, type FormEvent } from "react";
 import { flushSync } from "react-dom";
 import { findAnswer, suggest } from "../shared/match.ts";
-import { MISS, PLANCK, percentText, pointsOf, PROMPTS_PER_DAY, rarityOf, scoreOf, TIERS } from "../shared/tiers.ts";
+import { MISS, PLANCK, percentText, pointsOf, PROMPTS_PER_DAY, rarityOf, TIERS } from "../shared/tiers.ts";
 import type { Day, Prompt } from "../shared/types.ts";
 import { DepthHud, Focus } from "./Focus.tsx";
 import { msLeft, SECONDS, tiersOf, type Game, type Outcome } from "./game.ts";
@@ -58,11 +58,13 @@ export function PromptText({ prompt }: { prompt: Prompt }) {
 
 export const rarityOfOutcome = (outcome: Outcome, prompt: Prompt) => (outcome.rank === null ? 100 : rarityOf(outcome.rank, prompt.answers));
 
-export function rarityLine(outcome: Outcome, rarity: number): string {
-  if (outcome.rank === null) return "Nothing on the list in time.";
-  if (outcome.tier === PLANCK) return "The rarest answer on the whole list.";
-  const percent = percentText(rarity);
-  return `Top ${percent} most obscure: only ${percent} of guesses go this deep.`;
+export function Rarity({ outcome, rarity }: { outcome: Outcome; rarity: number }) {
+  if (outcome.rank === null || outcome.tier === PLANCK) return null;
+  return (
+    <span className="pill" aria-label={`Top ${percentText(rarity)} most obscure`}>
+      top {percentText(rarity)}
+    </span>
+  );
 }
 
 function Readout({ outcome, prompt }: { outcome: Outcome; prompt: Prompt }) {
@@ -77,8 +79,10 @@ function Readout({ outcome, prompt }: { outcome: Outcome; prompt: Prompt }) {
         </motion.p>
         <output className="points">+{Math.round(points)}</output>
       </div>
-      <strong className="answer">{outcome.label ?? "Nothing landed"}</strong>
-      <p className="rarity">{rarityLine(outcome, rarity)}</p>
+      <p className="answer">
+        <strong>{outcome.label ?? "—"}</strong>
+        <Rarity outcome={outcome} rarity={rarity} />
+      </p>
     </motion.div>
   );
 }
@@ -108,9 +112,8 @@ export function Play(props: {
   const typed = useRef(draft);
   typed.current = draft;
   const tiers = tiersOf(game);
-  const score = scoreOf(tiers);
   const lost = outcome !== null && outcome.tier === null;
-  const arrived = useJourney(depthOf(tiers), lost);
+  useJourney(depthOf(tiers), lost);
   const settled = useAfter(NEXT_AFTER_MS, game.outcomes.length);
   const last = index === PROMPTS_PER_DAY - 1;
   const left = useMsLeft(game, running);
@@ -199,7 +202,7 @@ export function Play(props: {
       </AnimatePresence>
 
       <Focus className="play-focus">
-        <DepthHud score={arrived || !outcome ? score : null} lost={lost} />
+        <DepthHud lost={lost} />
       </Focus>
 
       <div className="dock">
@@ -218,6 +221,7 @@ export function Play(props: {
                   key={offer.label}
                   type="button"
                   className="offer"
+                  aria-label={`Did you mean ${offer.label}`}
                   data-nudged={nudged || undefined}
                   onClick={() => send(offer.label)}
                   onPointerDown={(e) => e.preventDefault()}
@@ -225,15 +229,22 @@ export function Play(props: {
                   animate={{ opacity: 1, y: 0 }}
                   whileTap={{ scale: 0.95 }}
                 >
-                  <span className="offer-ask">{nudged ? "Tap it:" : "Did you mean"}</span> {offer.label}
+                  <span className="offer-icon" aria-hidden="true">
+                    ↵
+                  </span>
+                  {offer.label}
                 </motion.button>
               ) : (
-                <p className="status" aria-live="polite">
-                  {missed ? `“${missed}” isn't on the list. Keep going.` : ""}
+                <p className="status" aria-live="polite" aria-label={missed ? `${missed} isn't on the list` : undefined}>
+                  {missed && (
+                    <>
+                      <span aria-hidden="true">✕</span> <s>{missed}</s>
+                    </>
+                  )}
                 </p>
               )}
               <button className="quiet" type="button" onClick={skip}>
-                {armed ? "Skip for 0?" : "Skip"}
+                {armed ? "Skip?" : "Skip"}
               </button>
             </div>
             <form className="entry" onSubmit={submit} ref={entry}>

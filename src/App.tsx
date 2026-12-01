@@ -121,7 +121,7 @@ export function App() {
           {loaded.state === "failed" && (
             <div className="notice" role="alert">
               <h1 className="wordmark">Quarkillion</h1>
-              <p>Today's puzzle didn't load. Check your connection, then reload.</p>
+              <p aria-hidden="true">✕</p>
               <button className="primary" onClick={() => location.reload()}>
                 Reload
               </button>
