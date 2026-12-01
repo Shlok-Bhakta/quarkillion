@@ -64,8 +64,10 @@ export function suggest(input: string, prompt: Prompt): Answer[] {
       if (key === typed) {
         best = Number.POSITIVE_INFINITY;
         break;
-      } else if (key.startsWith(typed) && typed.length >= key.length * PREFIX_SHARE) best = Math.min(best, 0.5);
-      else if (limit > 0 && digitsOf(key) === digits) {
+      }
+      if (digitsOf(key) !== digits) continue;
+      if (key.startsWith(typed) && typed.length >= key.length * PREFIX_SHARE) best = Math.min(best, 0.5);
+      else if (limit > 0) {
         const distance = editDistance(typed, key, limit);
         if (distance <= limit) best = Math.min(best, distance);
       }

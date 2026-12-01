@@ -93,7 +93,7 @@ export function Play(props: {
   onBegin: () => void;
   onGuess: (input: string) => void;
   onSkip: () => void;
-  onTimeUp: (draft: string) => void;
+  onTimeUp: (draft: string, index: number, startedAt: number) => void;
   onNext: () => void;
 }) {
   const { day, game, revealing } = props;
@@ -120,8 +120,8 @@ export function Play(props: {
   }, [running, game.startedAt, onBegin]);
 
   useEffect(() => {
-    if (running && game.startedAt !== null && left === 0) onTimeUp(typed.current);
-  }, [running, game.startedAt, left, onTimeUp]);
+    if (running && game.startedAt !== null && left === 0) onTimeUp(typed.current, game.outcomes.length, game.startedAt);
+  }, [running, game.startedAt, game.outcomes.length, left, onTimeUp]);
 
   useEffect(() => {
     if (game.misses === 0 || prefersStill()) return;
@@ -133,6 +133,8 @@ export function Play(props: {
     setArmed(false);
     setNudged(false);
   };
+
+  useEffect(clear, [game.outcomes.length]);
 
   const send = (text: string) => {
     props.onGuess(text);
@@ -183,7 +185,7 @@ export function Play(props: {
         </span>
       </div>
 
-      <AnimatePresence mode="wait" initial={false}>
+      <AnimatePresence mode="popLayout" initial={false}>
         <motion.h1 key={prompt.key} className="prompt" {...swap}>
           <PromptText prompt={prompt} />
         </motion.h1>

@@ -116,6 +116,10 @@ textarea {
   gap: 10px;
 }
 
+.play {
+  position: relative;
+}
+
 .masthead {
   display: flex;
   align-items: center;

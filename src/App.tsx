@@ -3,7 +3,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { unpack } from "../shared/build.ts";
 import { localDay } from "../shared/days.ts";
 import type { Day, PackedDay } from "../shared/types.ts";
-import { begin, guess, isDone, loadGame, saveGame, skip, timeUp, type Game } from "./game.ts";
+import { begin, guess, isDone, loadGame, msLeft, saveGame, skip, timeUp, type Game } from "./game.ts";
 import { Intro } from "./Intro.tsx";
 import { Play } from "./Play.tsx";
 import { Result } from "./Result.tsx";
@@ -81,7 +81,12 @@ function Session({ day, today }: { day: Day; today: string }) {
     [day.day],
   );
   const onBegin = useCallback(() => play((g) => begin(g, Date.now())), [play]);
-  const onTimeUp = useCallback((draft: string) => play((g) => timeUp(g, day, draft)), [play, day]);
+  const onTimeUp = useCallback(
+    (draft: string, index: number, startedAt: number) =>
+      play((g) => (g.outcomes.length === index && g.startedAt === startedAt ? timeUp(g, day, draft) : g)),
+    [play, day],
+  );
+  const late = (g: Game) => g.startedAt !== null && msLeft(g, Date.now()) === 0;
 
   if (!started) return <Intro day={day} onStart={() => setStarted(true)} />;
   if (isDone(game) && !revealing) return <Result day={day} game={game} today={today} />;
@@ -91,7 +96,7 @@ function Session({ day, today }: { day: Day; today: string }) {
       game={game}
       revealing={revealing}
       onBegin={onBegin}
-      onGuess={(input) => play((g) => guess(g, day, input))}
+      onGuess={(input) => play((g) => (late(g) ? timeUp(g, day, input) : guess(g, day, input)))}
       onSkip={() => play(skip)}
       onTimeUp={onTimeUp}
       onNext={() => setRevealing(false)}

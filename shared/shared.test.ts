@@ -232,6 +232,7 @@ describe("did you mean", () => {
 
   test("numbers have to agree, and an answer already typed exactly offers nothing", () => {
     expect(names("apollo 13")).toEqual([]);
+    expect(names("apollo 1")).toEqual([]);
     expect(names("apollo 12")).toEqual([]);
     expect(names("heapsort")).toEqual([]);
   });

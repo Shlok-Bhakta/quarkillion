@@ -163,7 +163,7 @@ export class Stage {
     const wantX = slot ? (slot.left + slot.width / 2) / width : 0.5;
     const wantY = slot ? (slot.top + slot.height / 2) / height : 0.6;
     const wantRadius = slot ? Math.min(slot.width, slot.height) / 2 : Math.min(width, height) * 0.3;
-    const blend = this.placed ? ease : 1;
+    const blend = this.placed && !this.still ? ease : 1;
     this.centre.x += (wantX - this.centre.x) * blend;
     this.centre.y += (wantY - this.centre.y) * blend;
     this.radius += (wantRadius - this.radius) * blend;
