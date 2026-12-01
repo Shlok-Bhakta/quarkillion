@@ -1,0 +1,2501 @@
+[
+  {
+    "key": "programming-language",
+    "field": "cs",
+    "prompt": "Name a programming language",
+    "where": "?e wdt:P31/wdt:P279* wd:Q9143.",
+    "strip": [
+      "programming",
+      "language"
+    ],
+    "letters": true,
+    "expect": [
+      "python",
+      "javascript",
+      "c++",
+      "rust",
+      "haskell"
+    ]
+  },
+  {
+    "key": "old-language",
+    "field": "cs",
+    "prompt": "Name a programming language from before 1980",
+    "where": "?e wdt:P31/wdt:P279* wd:Q9143. ?e wdt:P571 ?born. FILTER(YEAR(?born) < 1980)",
+    "strip": [
+      "programming",
+      "language"
+    ],
+    "expect": [
+      "fortran",
+      "cobol",
+      "lisp",
+      "c"
+    ]
+  },
+  {
+    "key": "new-language",
+    "field": "cs",
+    "prompt": "Name a programming language created since 2005",
+    "where": "?e wdt:P31/wdt:P279* wd:Q9143. ?e wdt:P571 ?born. FILTER(YEAR(?born) >= 2005)",
+    "strip": [
+      "programming",
+      "language"
+    ],
+    "expect": [
+      "rust",
+      "go",
+      "kotlin",
+      "swift",
+      "typescript"
+    ]
+  },
+  {
+    "key": "esoteric-language",
+    "field": "cs",
+    "prompt": "Name an esoteric programming language",
+    "where": "?e wdt:P31/wdt:P279* wd:Q610140.",
+    "expect": [
+      "brainfuck",
+      "malbolge",
+      "whitespace"
+    ]
+  },
+  {
+    "key": "sorting-algorithm",
+    "field": "cs",
+    "prompt": "Name a sorting algorithm",
+    "where": "?e wdt:P31/wdt:P279* wd:Q181593.",
+    "strip": [
+      "sort",
+      "sorting",
+      "algorithm"
+    ],
+    "expect": [
+      "quicksort",
+      "merge sort",
+      "bubble sort",
+      "heapsort",
+      "bogosort"
+    ]
+  },
+  {
+    "key": "algorithm",
+    "field": "cs",
+    "prompt": "Name an algorithm",
+    "where": "?e wdt:P31 wd:Q8366.",
+    "min": 5,
+    "strip": [
+      "algorithm",
+      "s"
+    ],
+    "expect": [
+      "dijkstra's algorithm",
+      "euclidean algorithm"
+    ]
+  },
+  {
+    "key": "graph-algorithm",
+    "field": "cs",
+    "prompt": "Name a graph algorithm",
+    "where": "?e wdt:P31/wdt:P279* wd:Q30503704.",
+    "strip": [
+      "algorithm",
+      "s"
+    ],
+    "expect": [
+      "dijkstra",
+      "a*",
+      "breadth-first search",
+      "kruskal"
+    ]
+  },
+  {
+    "key": "data-structure",
+    "field": "cs",
+    "prompt": "Name a data structure",
+    "where": "{ ?e wdt:P31|wdt:P279 wd:Q175263. } UNION { ?e wdt:P31|wdt:P279 wd:Q827335. }",
+    "min": 3,
+    "expect": [
+      "stack",
+      "queue",
+      "hash table",
+      "binary tree"
+    ]
+  },
+  {
+    "key": "operating-system",
+    "field": "cs",
+    "prompt": "Name an operating system",
+    "where": "?e wdt:P31/wdt:P279* wd:Q9135.",
+    "min": 5,
+    "limit": 800,
+    "letters": true,
+    "expect": [
+      "ubuntu",
+      "macos",
+      "android",
+      "freebsd",
+      "windows 10"
+    ]
+  },
+  {
+    "key": "linux-distro",
+    "field": "cs",
+    "prompt": "Name a Linux distribution",
+    "where": "?e wdt:P31/wdt:P279* wd:Q131669.",
+    "min": 2,
+    "strip": [
+      "linux",
+      "gnu/linux",
+      "os"
+    ],
+    "letters": true,
+    "expect": [
+      "ubuntu",
+      "debian",
+      "arch linux",
+      "fedora",
+      "gentoo"
+    ]
+  },
+  {
+    "key": "web-browser",
+    "field": "cs",
+    "prompt": "Name a web browser",
+    "where": "?e wdt:P31/wdt:P279* wd:Q6368.",
+    "min": 2,
+    "strip": [
+      "browser",
+      "web"
+    ],
+    "expect": [
+      "firefox",
+      "chrome",
+      "safari",
+      "opera",
+      "edge"
+    ]
+  },
+  {
+    "key": "text-editor",
+    "field": "cs",
+    "prompt": "Name a text editor",
+    "where": "?e wdt:P31 wd:Q131212.",
+    "min": 2,
+    "expect": [
+      "vim",
+      "emacs",
+      "notepad++",
+      "nano",
+      "sublime text"
+    ]
+  },
+  {
+    "key": "ide",
+    "field": "cs",
+    "prompt": "Name an IDE",
+    "where": "?e wdt:P31/wdt:P279* wd:Q13741.",
+    "min": 2,
+    "expect": [
+      "visual studio",
+      "intellij idea",
+      "eclipse",
+      "xcode",
+      "pycharm"
+    ]
+  },
+  {
+    "key": "database",
+    "field": "cs",
+    "prompt": "Name a database system",
+    "where": "?e wdt:P31/wdt:P279* wd:Q176165.",
+    "min": 2,
+    "expect": [
+      "postgresql",
+      "mysql",
+      "sqlite",
+      "mongodb",
+      "redis"
+    ]
+  },
+  {
+    "key": "file-format",
+    "field": "cs",
+    "prompt": "Name a file format",
+    "where": "?e wdt:P31/wdt:P279* wd:Q235557.",
+    "min": 6,
+    "letters": true,
+    "expect": [
+      "pdf",
+      "png",
+      "json",
+      "csv",
+      "html"
+    ]
+  },
+  {
+    "key": "file-system",
+    "field": "cs",
+    "prompt": "Name a file system",
+    "where": "?e wdt:P31/wdt:P279* wd:Q174989.",
+    "strip": [
+      "file",
+      "system",
+      "filesystem"
+    ],
+    "expect": [
+      "ntfs",
+      "ext4",
+      "fat32",
+      "zfs",
+      "btrfs"
+    ]
+  },
+  {
+    "key": "network-protocol",
+    "field": "cs",
+    "prompt": "Name a network protocol",
+    "where": "?e wdt:P31 wd:Q15836568.",
+    "min": 3,
+    "strip": [
+      "protocol"
+    ],
+    "expect": [
+      "http",
+      "tcp",
+      "udp",
+      "ftp",
+      "ssh",
+      "dns"
+    ]
+  },
+  {
+    "key": "hash-function",
+    "field": "cs",
+    "prompt": "Name a cryptographic hash function",
+    "where": "?e wdt:P31/wdt:P279* wd:Q477202.",
+    "expect": [
+      "md5",
+      "sha-1",
+      "sha-256"
+    ]
+  },
+  {
+    "key": "cipher",
+    "field": "cs",
+    "prompt": "Name a cipher",
+    "where": "?e (wdt:P31|wdt:P279)/wdt:P279* wd:Q4681865.",
+    "strip": [
+      "cipher"
+    ],
+    "expect": [
+      "aes",
+      "caesar",
+      "des",
+      "vigenere"
+    ]
+  },
+  {
+    "key": "paradigm",
+    "field": "cs",
+    "prompt": "Name a programming paradigm",
+    "where": "?e wdt:P31 wd:Q188267.",
+    "strip": [
+      "programming"
+    ],
+    "expect": [
+      "object-oriented programming",
+      "functional programming",
+      "imperative"
+    ]
+  },
+  {
+    "key": "design-pattern",
+    "field": "cs",
+    "prompt": "Name a software design pattern",
+    "where": "?e (wdt:P31|wdt:P279)/wdt:P279* wd:Q181156.",
+    "strip": [
+      "pattern",
+      "design"
+    ],
+    "expect": [
+      "singleton",
+      "factory method",
+      "observer",
+      "decorator"
+    ]
+  },
+  {
+    "key": "web-framework",
+    "field": "cs",
+    "prompt": "Name a web framework",
+    "where": "?e wdt:P31/wdt:P279* wd:Q1330336.",
+    "expect": [
+      "django",
+      "ruby on rails",
+      "laravel",
+      "flask",
+      "next.js"
+    ]
+  },
+  {
+    "key": "js-library",
+    "field": "cs",
+    "prompt": "Name a JavaScript library",
+    "where": "?e wdt:P31/wdt:P279* wd:Q783866.",
+    "strip": [
+      "js"
+    ],
+    "expect": [
+      "react",
+      "jquery",
+      "vue.js",
+      "d3.js"
+    ]
+  },
+  {
+    "key": "game-engine",
+    "field": "cs",
+    "prompt": "Name a game engine",
+    "where": "?e wdt:P31/wdt:P279* wd:Q193564.",
+    "min": 2,
+    "strip": [
+      "engine"
+    ],
+    "expect": [
+      "unity",
+      "unreal engine",
+      "godot"
+    ]
+  },
+  {
+    "key": "version-control",
+    "field": "cs",
+    "prompt": "Name a version control system",
+    "where": "?e wdt:P31/wdt:P279? wd:Q3257930.",
+    "expect": [
+      "git",
+      "mercurial",
+      "subversion"
+    ]
+  },
+  {
+    "key": "software-license",
+    "field": "cs",
+    "prompt": "Name a software license",
+    "where": "?e wdt:P31/wdt:P279* wd:Q207621.",
+    "min": 3,
+    "strip": [
+      "license",
+      "licence",
+      "licenses"
+    ],
+    "expect": [
+      "mit license",
+      "gpl",
+      "apache license",
+      "bsd"
+    ]
+  },
+  {
+    "key": "search-engine",
+    "field": "cs",
+    "prompt": "Name a web search engine",
+    "where": "?e wdt:P31 wd:Q4182287.",
+    "min": 3,
+    "strip": [
+      "search"
+    ],
+    "expect": [
+      "google",
+      "bing",
+      "duckduckgo",
+      "yandex"
+    ]
+  },
+  {
+    "key": "instruction-set",
+    "field": "cs",
+    "prompt": "Name an instruction set architecture",
+    "where": "?e wdt:P31/wdt:P279* wd:Q272683.",
+    "strip": [
+      "architecture",
+      "family"
+    ],
+    "expect": [
+      "x86",
+      "arm",
+      "risc-v",
+      "mips"
+    ]
+  },
+  {
+    "key": "supercomputer",
+    "field": "cs",
+    "prompt": "Name a supercomputer",
+    "where": "?e wdt:P31/wdt:P279* wd:Q121117.",
+    "min": 2,
+    "expect": [
+      "summit",
+      "fugaku",
+      "frontier"
+    ]
+  },
+  {
+    "key": "malware",
+    "field": "cs",
+    "prompt": "Name a piece of malware",
+    "where": "{ ?e wdt:P31/wdt:P279* wd:Q14001. } UNION { ?e wdt:P31/wdt:P279* wd:Q485. } UNION { ?e wdt:P31/wdt:P279* wd:Q180712. }",
+    "min": 2,
+    "expect": [
+      "stuxnet",
+      "wannacry",
+      "iloveyou"
+    ]
+  },
+  {
+    "key": "vulnerability",
+    "field": "cs",
+    "prompt": "Name a security vulnerability",
+    "where": "?e wdt:P31/wdt:P279* wd:Q631425.",
+    "expect": [
+      "heartbleed",
+      "meltdown",
+      "spectre",
+      "log4shell",
+      "shellshock"
+    ]
+  },
+  {
+    "key": "markup-language",
+    "field": "cs",
+    "prompt": "Name a markup language",
+    "where": "?e wdt:P31/wdt:P279* wd:Q37045.",
+    "expect": [
+      "html",
+      "xml",
+      "markdown",
+      "latex"
+    ]
+  },
+  {
+    "key": "compiler",
+    "field": "cs",
+    "prompt": "Name a compiler",
+    "where": "?e wdt:P31/wdt:P279* wd:Q47506.",
+    "strip": [
+      "compiler"
+    ],
+    "expect": [
+      "gcc",
+      "clang",
+      "llvm"
+    ]
+  },
+  {
+    "key": "cryptocurrency",
+    "field": "cs",
+    "prompt": "Name a cryptocurrency",
+    "where": "?e wdt:P31/wdt:P279* wd:Q13479982.",
+    "min": 4,
+    "expect": [
+      "bitcoin",
+      "ethereum",
+      "dogecoin",
+      "monero"
+    ]
+  },
+  {
+    "key": "llm",
+    "field": "cs",
+    "prompt": "Name a large language model",
+    "where": "?e wdt:P31/wdt:P279* wd:Q115305900.",
+    "expect": [
+      "chatgpt",
+      "claude",
+      "gemini",
+      "llama"
+    ]
+  },
+  {
+    "key": "complexity-class",
+    "field": "cs",
+    "prompt": "Name a complexity class",
+    "where": "?e wdt:P31/wdt:P279* wd:Q908207.",
+    "expect": [
+      "p",
+      "np",
+      "pspace",
+      "np-complete"
+    ]
+  },
+  {
+    "key": "character-encoding",
+    "field": "cs",
+    "prompt": "Name a character encoding",
+    "where": "?e wdt:P31/wdt:P279* wd:Q184759.",
+    "expect": [
+      "utf-8",
+      "ascii",
+      "unicode"
+    ]
+  },
+  {
+    "key": "logic-gate",
+    "field": "cs",
+    "prompt": "Name a logic gate",
+    "where": "?e (wdt:P31|wdt:P279)/wdt:P279* wd:Q170451.",
+    "strip": [
+      "gate"
+    ],
+    "expect": [
+      "and",
+      "or",
+      "xor",
+      "nand",
+      "nor",
+      "not"
+    ]
+  },
+  {
+    "key": "turing-award",
+    "field": "cs",
+    "prompt": "Name a Turing Award winner",
+    "where": "?e wdt:P166 wd:Q185667.",
+    "surname": true,
+    "people": true,
+    "expect": [
+      "knuth",
+      "dijkstra",
+      "hinton",
+      "berners-lee"
+    ]
+  },
+  {
+    "key": "computer-scientist",
+    "field": "cs",
+    "prompt": "Name a computer scientist",
+    "where": "?e wdt:P106/wdt:P279* wd:Q82594; wdt:P31 wd:Q5.",
+    "surname": true,
+    "people": true,
+    "min": 35,
+    "limit": 500,
+    "expect": [
+      "alan turing",
+      "knuth",
+      "von neumann"
+    ]
+  },
+  {
+    "key": "programmer",
+    "field": "cs",
+    "prompt": "Name a programmer",
+    "where": "?e wdt:P106/wdt:P279* wd:Q5482740; wdt:P31 wd:Q5.",
+    "surname": true,
+    "people": true,
+    "min": 30,
+    "limit": 500,
+    "expect": [
+      "linus torvalds",
+      "ada lovelace",
+      "john carmack"
+    ]
+  },
+  {
+    "key": "window-manager",
+    "field": "cs",
+    "prompt": "Name a window manager or desktop environment",
+    "where": "{ ?e wdt:P31/wdt:P279* wd:Q216653. } UNION { ?e wdt:P31/wdt:P279* wd:Q205020. }",
+    "expect": [
+      "gnome",
+      "kde plasma",
+      "xfce",
+      "i3"
+    ]
+  },
+  {
+    "key": "audio-format",
+    "field": "cs",
+    "prompt": "Name an audio format",
+    "where": "?e wdt:P31/wdt:P279* wd:Q758871.",
+    "expect": [
+      "mp3",
+      "flac",
+      "aac",
+      "vorbis"
+    ]
+  },
+  {
+    "key": "video-format",
+    "field": "cs",
+    "prompt": "Name a video format",
+    "where": "?e wdt:P31/wdt:P279* wd:Q7927899.",
+    "expect": [
+      "h.264",
+      "av1",
+      "vp9",
+      "hevc"
+    ]
+  },
+  {
+    "key": "package-manager",
+    "field": "cs",
+    "prompt": "Name a package manager",
+    "where": "?e wdt:P31/wdt:P279* wd:Q891055.",
+    "expect": [
+      "npm",
+      "apt",
+      "pip",
+      "homebrew",
+      "pacman"
+    ]
+  },
+  {
+    "key": "unix-command",
+    "field": "cs",
+    "prompt": "Name a Unix command",
+    "where": "?e wdt:P31/wdt:P279* wd:Q18343316.",
+    "letters": true,
+    "expect": [
+      "ls",
+      "grep",
+      "cat",
+      "sed",
+      "awk",
+      "chmod"
+    ]
+  },
+  {
+    "key": "chess-engine",
+    "field": "cs",
+    "prompt": "Name a chess engine",
+    "where": "?e wdt:P31/wdt:P279* wd:Q1248874.",
+    "expect": [
+      "stockfish",
+      "leela chess zero",
+      "komodo"
+    ]
+  },
+  {
+    "key": "hypervisor",
+    "field": "cs",
+    "prompt": "Name a hypervisor",
+    "where": "?e wdt:P31/wdt:P279* wd:Q1077480.",
+    "expect": [
+      "virtualbox",
+      "kvm",
+      "xen",
+      "hyper-v",
+      "qemu"
+    ]
+  },
+  {
+    "key": "build-tool",
+    "field": "cs",
+    "prompt": "Name a build tool",
+    "where": "{ ?e wdt:P31/wdt:P279* wd:Q2727468. } UNION { ?e wdt:P31/wdt:P279* wd:Q114900460. }",
+    "expect": [
+      "make",
+      "cmake",
+      "gradle",
+      "maven"
+    ]
+  },
+  {
+    "key": "theorem",
+    "field": "math",
+    "prompt": "Name a theorem",
+    "where": "?e wdt:P31/wdt:P279* wd:Q65943.",
+    "min": 4,
+    "limit": 1000,
+    "strip": [
+      "theorem",
+      "s"
+    ],
+    "letters": true,
+    "expect": [
+      "pythagorean theorem",
+      "fermat's last theorem",
+      "bayes' theorem",
+      "central limit theorem"
+    ]
+  },
+  {
+    "key": "conjecture",
+    "field": "math",
+    "prompt": "Name a conjecture",
+    "where": "?e wdt:P31/wdt:P279* wd:Q319141.",
+    "strip": [
+      "conjecture",
+      "s"
+    ],
+    "expect": [
+      "riemann hypothesis",
+      "goldbach's conjecture",
+      "collatz conjecture"
+    ]
+  },
+  {
+    "key": "paradox",
+    "field": "math",
+    "prompt": "Name a paradox",
+    "where": "?e (wdt:P31|wdt:P279)/wdt:P279* wd:Q483372.",
+    "min": 3,
+    "strip": [
+      "paradox",
+      "s"
+    ],
+    "expect": [
+      "fermi paradox",
+      "russell's paradox",
+      "zeno's paradoxes"
+    ]
+  },
+  {
+    "key": "constant",
+    "field": "math",
+    "prompt": "Name a mathematical constant",
+    "where": "?e wdt:P31/wdt:P279* wd:Q186509.",
+    "strip": [
+      "constant",
+      "s"
+    ],
+    "expect": [
+      "pi",
+      "e",
+      "golden ratio"
+    ]
+  },
+  {
+    "key": "polyhedron",
+    "field": "math",
+    "prompt": "Name a polyhedron",
+    "where": "?e (wdt:P31|wdt:P279)/wdt:P279* wd:Q172937.",
+    "min": 3,
+    "expect": [
+      "cube",
+      "tetrahedron",
+      "dodecahedron",
+      "icosahedron",
+      "octahedron"
+    ]
+  },
+  {
+    "key": "fractal",
+    "field": "math",
+    "prompt": "Name a fractal",
+    "where": "?e (wdt:P31|wdt:P279)/wdt:P279* wd:Q81392.",
+    "strip": [
+      "fractal",
+      "set",
+      "curve"
+    ],
+    "expect": [
+      "mandelbrot set",
+      "julia set",
+      "sierpinski triangle",
+      "koch snowflake"
+    ]
+  },
+  {
+    "key": "distribution",
+    "field": "math",
+    "prompt": "Name a probability distribution",
+    "where": "?e (wdt:P31|wdt:P279)/wdt:P279* wd:Q200726.",
+    "strip": [
+      "distribution",
+      "s"
+    ],
+    "expect": [
+      "normal distribution",
+      "poisson",
+      "binomial",
+      "exponential"
+    ]
+  },
+  {
+    "key": "prime-kind",
+    "field": "math",
+    "prompt": "Name a kind of prime number",
+    "where": "?e wdt:P279+ wd:Q49008.",
+    "strip": [
+      "prime",
+      "primes",
+      "number",
+      "numbers"
+    ],
+    "expect": [
+      "mersenne prime",
+      "twin prime",
+      "sophie germain prime"
+    ]
+  },
+  {
+    "key": "lemma",
+    "field": "math",
+    "prompt": "Name a lemma",
+    "where": "?e wdt:P31 wd:Q207505.",
+    "strip": [
+      "lemma",
+      "s"
+    ],
+    "expect": [
+      "zorn's lemma",
+      "euclid's lemma"
+    ]
+  },
+  {
+    "key": "numeral-system",
+    "field": "math",
+    "prompt": "Name a numeral system",
+    "where": "?e (wdt:P31|wdt:P279)/wdt:P279* wd:Q122653.",
+    "strip": [
+      "numerals",
+      "numeral",
+      "system",
+      "numbers"
+    ],
+    "expect": [
+      "binary",
+      "decimal",
+      "hexadecimal",
+      "roman numerals",
+      "octal"
+    ]
+  },
+  {
+    "key": "mathematician",
+    "field": "math",
+    "prompt": "Name a mathematician",
+    "where": "?e wdt:P106/wdt:P279* wd:Q170790; wdt:P31 wd:Q5.",
+    "surname": true,
+    "people": true,
+    "min": 45,
+    "limit": 500,
+    "expect": [
+      "euler",
+      "gauss",
+      "newton",
+      "ramanujan",
+      "euclid"
+    ]
+  },
+  {
+    "key": "fields-medal",
+    "field": "math",
+    "prompt": "Name a Fields Medal winner",
+    "where": "?e wdt:P166 wd:Q28835.",
+    "surname": true,
+    "people": true,
+    "expect": [
+      "terence tao",
+      "perelman",
+      "mirzakhani"
+    ]
+  },
+  {
+    "key": "abel-prize",
+    "field": "math",
+    "prompt": "Name an Abel Prize winner",
+    "where": "?e wdt:P166 wd:Q188184.",
+    "surname": true,
+    "people": true,
+    "expect": [
+      "andrew wiles",
+      "john nash"
+    ]
+  },
+  {
+    "key": "math-branch",
+    "field": "math",
+    "prompt": "Name a branch of mathematics",
+    "where": "?e wdt:P31/wdt:P279* wd:Q1936384.",
+    "min": 5,
+    "expect": [
+      "algebra",
+      "geometry",
+      "calculus",
+      "topology",
+      "number theory"
+    ]
+  },
+  {
+    "key": "knot",
+    "field": "math",
+    "prompt": "Name a mathematical knot",
+    "where": "?e wdt:P31/wdt:P279* wd:Q1188853.",
+    "strip": [
+      "knot"
+    ],
+    "expect": [
+      "trefoil",
+      "unknot",
+      "figure-eight knot"
+    ]
+  },
+  {
+    "key": "special-function",
+    "field": "math",
+    "prompt": "Name a special function",
+    "where": "?e wdt:P31/wdt:P279* wd:Q867707.",
+    "strip": [
+      "function",
+      "s"
+    ],
+    "expect": [
+      "gamma function",
+      "bessel function",
+      "riemann zeta function"
+    ]
+  },
+  {
+    "key": "inequality",
+    "field": "math",
+    "prompt": "Name a mathematical inequality",
+    "where": "?e wdt:P31/wdt:P279* wd:Q28113351.",
+    "strip": [
+      "inequality",
+      "s"
+    ],
+    "expect": [
+      "cauchy-schwarz",
+      "jensen's inequality"
+    ]
+  },
+  {
+    "key": "statistical-test",
+    "field": "math",
+    "prompt": "Name a statistical test",
+    "where": "?e (wdt:P31|wdt:P279)/wdt:P279* wd:Q210832.",
+    "strip": [
+      "test",
+      "s"
+    ],
+    "expect": [
+      "t-test",
+      "chi-squared test"
+    ]
+  },
+  {
+    "key": "numerical-method",
+    "field": "math",
+    "prompt": "Name a numerical method",
+    "where": "?e (wdt:P31|wdt:P279)/wdt:P279* wd:Q24262840.",
+    "min": 3,
+    "strip": [
+      "method"
+    ],
+    "expect": [
+      "euler method",
+      "runge-kutta",
+      "simpson's rule"
+    ]
+  },
+  {
+    "key": "particle",
+    "field": "physics",
+    "prompt": "Name a subatomic particle",
+    "where": "{ ?e (wdt:P31|wdt:P279)/wdt:P279* wd:Q177013. } UNION { ?e wdt:P31 wd:Q22675015. }",
+    "min": 5,
+    "expect": [
+      "electron",
+      "proton",
+      "neutron",
+      "photon",
+      "quark",
+      "neutrino",
+      "higgs boson"
+    ]
+  },
+  {
+    "key": "hadron",
+    "field": "physics",
+    "prompt": "Name a hadron",
+    "where": "?e (wdt:P31|wdt:P279)/wdt:P279* wd:Q101667.",
+    "expect": [
+      "proton",
+      "neutron",
+      "pion",
+      "kaon"
+    ]
+  },
+  {
+    "key": "unit-length",
+    "field": "physics",
+    "prompt": "Name a unit of length",
+    "where": "?e wdt:P111 wd:Q36253.",
+    "min": 3,
+    "expect": [
+      "metre",
+      "mile",
+      "inch",
+      "foot",
+      "light-year",
+      "parsec",
+      "angstrom"
+    ]
+  },
+  {
+    "key": "unit-mass",
+    "field": "physics",
+    "prompt": "Name a unit of mass",
+    "where": "?e wdt:P111 wd:Q11423.",
+    "min": 3,
+    "expect": [
+      "kilogram",
+      "gram",
+      "pound",
+      "ounce",
+      "tonne"
+    ]
+  },
+  {
+    "key": "unit-time",
+    "field": "physics",
+    "prompt": "Name a unit of time",
+    "where": "{ ?e wdt:P111 wd:Q2199864. } UNION { ?e wdt:P31 wd:Q1790144. }",
+    "min": 3,
+    "expect": [
+      "second",
+      "minute",
+      "hour",
+      "day",
+      "year",
+      "fortnight"
+    ]
+  },
+  {
+    "key": "unit-energy",
+    "field": "physics",
+    "prompt": "Name a unit of energy",
+    "where": "?e wdt:P111 wd:Q11379.",
+    "min": 3,
+    "expect": [
+      "joule",
+      "calorie",
+      "electronvolt",
+      "kilowatt-hour"
+    ]
+  },
+  {
+    "key": "unit-pressure",
+    "field": "physics",
+    "prompt": "Name a unit of pressure",
+    "where": "?e wdt:P111 wd:Q39552.",
+    "min": 2,
+    "expect": [
+      "pascal",
+      "bar",
+      "atmosphere",
+      "psi",
+      "torr"
+    ]
+  },
+  {
+    "key": "unit-eponym",
+    "field": "physics",
+    "prompt": "Name a unit named after a person",
+    "where": "?e wdt:P31/wdt:P279* wd:Q47574. ?e wdt:P138 ?who. ?who wdt:P31 wd:Q5.",
+    "min": 5,
+    "expect": [
+      "newton",
+      "watt",
+      "volt",
+      "ampere",
+      "kelvin",
+      "tesla",
+      "hertz"
+    ]
+  },
+  {
+    "key": "si-unit",
+    "field": "physics",
+    "prompt": "Name an SI unit",
+    "where": "{ ?e wdt:P31/wdt:P279* wd:Q208469. } UNION { ?e wdt:P31/wdt:P279* wd:Q223662. }",
+    "min": 12,
+    "expect": [
+      "metre",
+      "kilogram",
+      "second",
+      "ampere",
+      "kelvin",
+      "mole",
+      "candela",
+      "newton"
+    ]
+  },
+  {
+    "key": "si-prefix",
+    "field": "physics",
+    "prompt": "Name an SI prefix",
+    "where": "?e wdt:P31/wdt:P279* wd:Q131299.",
+    "expect": [
+      "kilo",
+      "mega",
+      "giga",
+      "milli",
+      "micro",
+      "nano"
+    ]
+  },
+  {
+    "key": "physical-quantity",
+    "field": "physics",
+    "prompt": "Name a physical quantity",
+    "where": "?e wdt:P31|wdt:P279 wd:Q107715.",
+    "min": 25,
+    "expect": [
+      "mass",
+      "energy",
+      "force",
+      "velocity",
+      "temperature"
+    ]
+  },
+  {
+    "key": "physical-constant",
+    "field": "physics",
+    "prompt": "Name a physical constant",
+    "where": "?e wdt:P31 wd:Q173227.",
+    "strip": [
+      "constant",
+      "s"
+    ],
+    "expect": [
+      "speed of light",
+      "planck constant",
+      "gravitational constant",
+      "boltzmann constant"
+    ]
+  },
+  {
+    "key": "physical-law",
+    "field": "physics",
+    "prompt": "Name a law of physics",
+    "where": "{ ?e wdt:P31/wdt:P279* wd:Q214070. } UNION { ?e wdt:P31/wdt:P279* wd:Q408891. }",
+    "strip": [
+      "law",
+      "laws",
+      "s",
+      "of"
+    ],
+    "expect": [
+      "ohm's law",
+      "newton's laws of motion",
+      "hooke's law",
+      "boyle's law"
+    ]
+  },
+  {
+    "key": "physicist",
+    "field": "physics",
+    "prompt": "Name a physicist",
+    "where": "?e wdt:P106/wdt:P279* wd:Q169470; wdt:P31 wd:Q5.",
+    "surname": true,
+    "people": true,
+    "min": 55,
+    "limit": 500,
+    "expect": [
+      "einstein",
+      "feynman",
+      "bohr",
+      "hawking"
+    ]
+  },
+  {
+    "key": "nobel-physics",
+    "field": "physics",
+    "prompt": "Name a Nobel laureate in Physics",
+    "where": "?e wdt:P166 wd:Q38104.",
+    "surname": true,
+    "people": true,
+    "expect": [
+      "einstein",
+      "bohr",
+      "feynman",
+      "marie curie"
+    ]
+  },
+  {
+    "key": "accelerator",
+    "field": "physics",
+    "prompt": "Name a particle accelerator",
+    "where": "?e wdt:P31/wdt:P279* wd:Q130825.",
+    "expect": [
+      "large hadron collider",
+      "tevatron"
+    ]
+  },
+  {
+    "key": "optical-illusion",
+    "field": "physics",
+    "prompt": "Name an optical illusion",
+    "where": "?e wdt:P31|wdt:P279 wd:Q174923.",
+    "strip": [
+      "illusion"
+    ],
+    "expect": [
+      "muller-lyer illusion",
+      "ebbinghaus illusion",
+      "moon illusion"
+    ]
+  },
+  {
+    "key": "thought-experiment",
+    "field": "physics",
+    "prompt": "Name a thought experiment",
+    "where": "?e wdt:P31/wdt:P279* wd:Q147027.",
+    "expect": [
+      "schrodinger's cat",
+      "maxwell's demon",
+      "trolley problem",
+      "chinese room"
+    ]
+  },
+  {
+    "key": "measuring-instrument",
+    "field": "tech",
+    "prompt": "Name a measuring instrument",
+    "where": "?e wdt:P279+ wd:Q2041172.",
+    "min": 15,
+    "expect": [
+      "thermometer",
+      "barometer",
+      "ruler",
+      "voltmeter",
+      "oscilloscope"
+    ]
+  },
+  {
+    "key": "electronic-component",
+    "field": "tech",
+    "prompt": "Name an electronic component",
+    "where": "?e wdt:P279+ wd:Q11653.",
+    "min": 12,
+    "expect": [
+      "resistor",
+      "capacitor",
+      "transistor",
+      "diode",
+      "inductor"
+    ]
+  },
+  {
+    "key": "engine",
+    "field": "tech",
+    "prompt": "Name a type of engine",
+    "where": "?e wdt:P279+ wd:Q44167.",
+    "min": 8,
+    "strip": [
+      "engine"
+    ],
+    "expect": [
+      "steam engine",
+      "diesel engine",
+      "jet engine",
+      "stirling engine"
+    ]
+  },
+  {
+    "key": "battery",
+    "field": "tech",
+    "prompt": "Name a type of battery",
+    "where": "?e (wdt:P31|wdt:P279)/wdt:P279* wd:Q267298.",
+    "min": 5,
+    "strip": [
+      "battery"
+    ],
+    "expect": [
+      "lithium-ion",
+      "lead-acid",
+      "alkaline"
+    ]
+  },
+  {
+    "key": "inventor",
+    "field": "tech",
+    "prompt": "Name an inventor",
+    "where": "?e wdt:P106/wdt:P279* wd:Q205375; wdt:P31 wd:Q5.",
+    "surname": true,
+    "people": true,
+    "min": 60,
+    "limit": 500,
+    "expect": [
+      "thomas edison",
+      "nikola tesla",
+      "alexander graham bell"
+    ]
+  },
+  {
+    "key": "bridge",
+    "field": "tech",
+    "prompt": "Name a type of bridge",
+    "where": "?e wdt:P279+ wd:Q12280.",
+    "min": 5,
+    "strip": [
+      "bridge"
+    ],
+    "expect": [
+      "suspension bridge",
+      "arch bridge",
+      "cable-stayed",
+      "drawbridge"
+    ]
+  },
+  {
+    "key": "microscope",
+    "field": "tech",
+    "prompt": "Name a type of microscope",
+    "where": "?e wdt:P279+ wd:Q196538.",
+    "strip": [
+      "microscope",
+      "microscopy"
+    ],
+    "expect": [
+      "electron microscope",
+      "optical microscope",
+      "scanning tunneling microscope"
+    ]
+  },
+  {
+    "key": "reactor",
+    "field": "tech",
+    "prompt": "Name a type of nuclear reactor",
+    "where": "?e wdt:P279+ wd:Q80877.",
+    "min": 3,
+    "strip": [
+      "reactor"
+    ],
+    "expect": [
+      "tokamak",
+      "pressurized water reactor",
+      "candu",
+      "rbmk"
+    ]
+  },
+  {
+    "key": "element",
+    "field": "chem",
+    "prompt": "Name a chemical element",
+    "where": "?e wdt:P31 wd:Q11344.",
+    "min": 60,
+    "letters": true,
+    "expect": [
+      "hydrogen",
+      "gold",
+      "au",
+      "oganesson",
+      "fe"
+    ]
+  },
+  {
+    "key": "amino-acid",
+    "field": "chem",
+    "prompt": "Name an amino acid",
+    "where": "?e (wdt:P31|wdt:P279)/wdt:P279* wd:Q8066.",
+    "min": 15,
+    "expect": [
+      "glycine",
+      "tryptophan",
+      "lysine",
+      "leucine"
+    ]
+  },
+  {
+    "key": "alloy",
+    "field": "chem",
+    "prompt": "Name an alloy",
+    "where": "?e (wdt:P31|wdt:P279)/wdt:P279* wd:Q37756.",
+    "min": 6,
+    "expect": [
+      "steel",
+      "bronze",
+      "brass",
+      "stainless steel"
+    ]
+  },
+  {
+    "key": "compound",
+    "field": "chem",
+    "prompt": "Name a chemical compound",
+    "where": "?e wdt:P31 wd:Q113145171; wdt:P274 ?formula.",
+    "min": 75,
+    "limit": 500,
+    "expect": [
+      "water",
+      "carbon dioxide",
+      "methane",
+      "ammonia"
+    ]
+  },
+  {
+    "key": "vitamin",
+    "field": "chem",
+    "prompt": "Name a vitamin",
+    "where": "?e (wdt:P31|wdt:P279)/wdt:P279* wd:Q34956.",
+    "min": 5,
+    "expect": [
+      "vitamin c",
+      "vitamin d",
+      "b12",
+      "biotin"
+    ]
+  },
+  {
+    "key": "antibiotic",
+    "field": "chem",
+    "prompt": "Name an antibiotic",
+    "where": "?e (wdt:P31|wdt:P279)/wdt:P279* wd:Q12187.",
+    "min": 10,
+    "expect": [
+      "penicillin",
+      "amoxicillin",
+      "streptomycin"
+    ]
+  },
+  {
+    "key": "chemist",
+    "field": "chem",
+    "prompt": "Name a chemist",
+    "where": "?e wdt:P106/wdt:P279* wd:Q593644; wdt:P31 wd:Q5.",
+    "surname": true,
+    "people": true,
+    "min": 50,
+    "limit": 500,
+    "expect": [
+      "marie curie",
+      "mendeleev",
+      "lavoisier",
+      "pauling"
+    ]
+  },
+  {
+    "key": "nobel-chemistry",
+    "field": "chem",
+    "prompt": "Name a Nobel laureate in Chemistry",
+    "where": "?e wdt:P166 wd:Q44585.",
+    "surname": true,
+    "people": true,
+    "expect": [
+      "marie curie",
+      "rutherford",
+      "pauling"
+    ]
+  },
+  {
+    "key": "lab-equipment",
+    "field": "chem",
+    "prompt": "Name a piece of lab equipment",
+    "where": "?e wdt:P31|wdt:P279 wd:Q834028.",
+    "min": 3,
+    "expect": [
+      "beaker",
+      "test tube",
+      "bunsen burner",
+      "pipette",
+      "centrifuge"
+    ]
+  },
+  {
+    "key": "reaction",
+    "field": "chem",
+    "prompt": "Name a chemical reaction",
+    "where": "?e wdt:P31|wdt:P279 wd:Q36534.",
+    "min": 5,
+    "strip": [
+      "reaction"
+    ],
+    "expect": [
+      "electrolysis",
+      "hydrolysis",
+      "oxidation"
+    ]
+  },
+  {
+    "key": "pigment",
+    "field": "chem",
+    "prompt": "Name a pigment",
+    "where": "?e (wdt:P31|wdt:P279)/wdt:P279* wd:Q161179.",
+    "min": 6,
+    "expect": [
+      "chlorophyll",
+      "melanin",
+      "carotene"
+    ]
+  },
+  {
+    "key": "acid",
+    "field": "chem",
+    "prompt": "Name an acid",
+    "where": "?e (wdt:P31|wdt:P279)/wdt:P279* wd:Q11158.",
+    "min": 20,
+    "strip": [
+      "acid"
+    ],
+    "expect": [
+      "sulfuric acid",
+      "hydrochloric acid",
+      "acetic acid",
+      "citric acid",
+      "nitric acid"
+    ]
+  },
+  {
+    "key": "dinosaur",
+    "field": "bio",
+    "prompt": "Name a dinosaur",
+    "where": "?e wdt:P31 wd:Q23038290; wdt:P105 wd:Q34740; wdt:P171* wd:Q430.",
+    "min": 15,
+    "limit": 800,
+    "titles": true,
+    "letters": true,
+    "expect": [
+      "tyrannosaurus",
+      "triceratops",
+      "velociraptor",
+      "stegosaurus"
+    ]
+  },
+  {
+    "key": "bone",
+    "field": "bio",
+    "prompt": "Name a bone",
+    "where": "?e (wdt:P31|wdt:P279)/wdt:P279* wd:Q265868.",
+    "min": 8,
+    "strip": [
+      "bone"
+    ],
+    "expect": [
+      "femur",
+      "tibia",
+      "humerus",
+      "clavicle",
+      "patella"
+    ]
+  },
+  {
+    "key": "muscle",
+    "field": "bio",
+    "prompt": "Name a muscle",
+    "where": "?e (wdt:P31|wdt:P279)/wdt:P279* wd:Q7365.",
+    "min": 8,
+    "strip": [
+      "muscle"
+    ],
+    "expect": [
+      "biceps",
+      "triceps",
+      "deltoid",
+      "gluteus maximus"
+    ]
+  },
+  {
+    "key": "infectious-disease",
+    "field": "bio",
+    "prompt": "Name an infectious disease",
+    "where": "?e (wdt:P31|wdt:P279)/wdt:P279* wd:Q18123741.",
+    "min": 30,
+    "letters": true,
+    "expect": [
+      "malaria",
+      "tuberculosis",
+      "covid-19",
+      "influenza",
+      "cholera"
+    ]
+  },
+  {
+    "key": "mental-disorder",
+    "field": "bio",
+    "prompt": "Name a mental disorder",
+    "where": "?e (wdt:P31|wdt:P279)/wdt:P279* wd:Q12135.",
+    "min": 25,
+    "strip": [
+      "disorder"
+    ],
+    "expect": [
+      "schizophrenia",
+      "depression",
+      "ocd",
+      "ptsd",
+      "bipolar disorder"
+    ]
+  },
+  {
+    "key": "cancer",
+    "field": "bio",
+    "prompt": "Name a type of cancer",
+    "where": "?e (wdt:P31|wdt:P279)/wdt:P279* wd:Q12078.",
+    "min": 15,
+    "strip": [
+      "cancer"
+    ],
+    "expect": [
+      "leukemia",
+      "breast cancer",
+      "melanoma",
+      "lung cancer"
+    ]
+  },
+  {
+    "key": "phylum",
+    "field": "bio",
+    "prompt": "Name a phylum",
+    "where": "?e wdt:P105 wd:Q38348.",
+    "min": 20,
+    "titles": true,
+    "expect": [
+      "arthropoda",
+      "chordata",
+      "mollusca",
+      "nematoda"
+    ]
+  },
+  {
+    "key": "bird-order",
+    "field": "bio",
+    "prompt": "Name an order of birds",
+    "where": "?e wdt:P171* wd:Q5113; wdt:P105 wd:Q36602.",
+    "min": 15,
+    "titles": true,
+    "expect": [
+      "passeriformes",
+      "strigiformes"
+    ]
+  },
+  {
+    "key": "shark",
+    "field": "bio",
+    "prompt": "Name a species of shark",
+    "where": "?e wdt:P171* wd:Q7372; wdt:P105 wd:Q7432.",
+    "min": 15,
+    "strip": [
+      "shark"
+    ],
+    "titles": true,
+    "expect": [
+      "great white shark",
+      "whale shark",
+      "tiger shark",
+      "great hammerhead"
+    ]
+  },
+  {
+    "key": "cetacean",
+    "field": "bio",
+    "prompt": "Name a whale or dolphin",
+    "where": "?e wdt:P171* wd:Q160; wdt:P105 wd:Q7432.",
+    "min": 20,
+    "strip": [
+      "whale",
+      "dolphin"
+    ],
+    "titles": true,
+    "expect": [
+      "blue whale",
+      "orca",
+      "humpback whale",
+      "narwhal",
+      "sperm whale"
+    ]
+  },
+  {
+    "key": "primate",
+    "field": "bio",
+    "prompt": "Name a primate",
+    "where": "?e wdt:P171* wd:Q7380; wdt:P105 wd:Q7432.",
+    "min": 25,
+    "titles": true,
+    "expect": [
+      "chimpanzee",
+      "bonobo",
+      "western gorilla"
+    ]
+  },
+  {
+    "key": "cat",
+    "field": "bio",
+    "prompt": "Name a species of wild cat",
+    "where": "?e wdt:P171* wd:Q25265; wdt:P105 wd:Q7432.",
+    "min": 20,
+    "titles": true,
+    "expect": [
+      "lion",
+      "tiger",
+      "cheetah",
+      "jaguar",
+      "snow leopard"
+    ]
+  },
+  {
+    "key": "canid",
+    "field": "bio",
+    "prompt": "Name a species in the dog family",
+    "where": "?e wdt:P171* wd:Q25324; wdt:P105 wd:Q7432.",
+    "min": 20,
+    "titles": true,
+    "expect": [
+      "gray wolf",
+      "red fox",
+      "coyote",
+      "arctic fox",
+      "fennec fox"
+    ]
+  },
+  {
+    "key": "penguin",
+    "field": "bio",
+    "prompt": "Name a species of penguin",
+    "where": "?e wdt:P171* wd:Q9147; wdt:P105 wd:Q7432.",
+    "min": 10,
+    "strip": [
+      "penguin"
+    ],
+    "titles": true,
+    "expect": [
+      "emperor penguin",
+      "king penguin",
+      "adelie penguin"
+    ]
+  },
+  {
+    "key": "owl",
+    "field": "bio",
+    "prompt": "Name a species of owl",
+    "where": "?e wdt:P171* wd:Q25222; wdt:P105 wd:Q7432.",
+    "min": 20,
+    "strip": [
+      "owl"
+    ],
+    "titles": true,
+    "expect": [
+      "snowy owl",
+      "barn owl",
+      "great horned owl"
+    ]
+  },
+  {
+    "key": "turtle",
+    "field": "bio",
+    "prompt": "Name a species of turtle or tortoise",
+    "where": "?e wdt:P171* wd:Q223044; wdt:P105 wd:Q7432.",
+    "min": 25,
+    "strip": [
+      "turtle",
+      "tortoise"
+    ],
+    "titles": true,
+    "expect": [
+      "green sea turtle",
+      "leatherback",
+      "loggerhead"
+    ]
+  },
+  {
+    "key": "crocodilian",
+    "field": "bio",
+    "prompt": "Name a crocodile or alligator species",
+    "where": "?e wdt:P171* wd:Q25363; wdt:P105 wd:Q7432.",
+    "min": 15,
+    "strip": [
+      "crocodile",
+      "alligator",
+      "caiman"
+    ],
+    "titles": true,
+    "expect": [
+      "nile crocodile",
+      "american alligator",
+      "saltwater crocodile",
+      "gharial"
+    ]
+  },
+  {
+    "key": "snake",
+    "field": "bio",
+    "prompt": "Name a species of snake",
+    "where": "?e wdt:P171* wd:Q25537662; wdt:P105 wd:Q7432.",
+    "min": 20,
+    "strip": [
+      "snake"
+    ],
+    "titles": true,
+    "expect": [
+      "king cobra",
+      "black mamba",
+      "boa constrictor",
+      "green anaconda"
+    ]
+  },
+  {
+    "key": "organelle",
+    "field": "bio",
+    "prompt": "Name an organelle",
+    "where": "?e (wdt:P31|wdt:P279)/wdt:P279* wd:Q45948.",
+    "min": 10,
+    "expect": [
+      "mitochondria",
+      "nucleus",
+      "ribosome",
+      "chloroplast",
+      "golgi apparatus"
+    ]
+  },
+  {
+    "key": "cell-type",
+    "field": "bio",
+    "prompt": "Name a type of cell",
+    "where": "?e (wdt:P31|wdt:P279)/wdt:P279* wd:Q189118.",
+    "min": 20,
+    "strip": [
+      "cell"
+    ],
+    "expect": [
+      "neuron",
+      "red blood cell",
+      "stem cell",
+      "macrophage"
+    ]
+  },
+  {
+    "key": "brain-region",
+    "field": "bio",
+    "prompt": "Name a part of the brain",
+    "where": "?e (wdt:P31|wdt:P279)/wdt:P279* wd:Q1620186.",
+    "min": 15,
+    "expect": [
+      "cerebellum",
+      "hippocampus",
+      "amygdala",
+      "thalamus"
+    ]
+  },
+  {
+    "key": "medical-specialty",
+    "field": "bio",
+    "prompt": "Name a medical specialty",
+    "where": "?e (wdt:P31|wdt:P279)/wdt:P279* wd:Q930752.",
+    "min": 10,
+    "expect": [
+      "cardiology",
+      "neurology",
+      "pediatrics",
+      "dermatology"
+    ]
+  },
+  {
+    "key": "vaccine",
+    "field": "bio",
+    "prompt": "Name a vaccine",
+    "where": "?e (wdt:P31|wdt:P279)/wdt:P279* wd:Q134808.",
+    "min": 5,
+    "strip": [
+      "vaccine"
+    ],
+    "expect": [
+      "mmr vaccine",
+      "bcg vaccine",
+      "polio vaccine"
+    ]
+  },
+  {
+    "key": "phobia",
+    "field": "bio",
+    "prompt": "Name a phobia",
+    "where": "?e wdt:P31|wdt:P279 wd:Q175854.",
+    "min": 3,
+    "letters": true,
+    "expect": [
+      "arachnophobia",
+      "claustrophobia",
+      "agoraphobia",
+      "acrophobia"
+    ]
+  },
+  {
+    "key": "cognitive-bias",
+    "field": "bio",
+    "prompt": "Name a cognitive bias",
+    "where": "?e wdt:P31|wdt:P279 wd:Q1127759.",
+    "min": 3,
+    "strip": [
+      "bias",
+      "effect"
+    ],
+    "expect": [
+      "confirmation bias",
+      "dunning-kruger effect",
+      "anchoring",
+      "survivorship bias"
+    ]
+  },
+  {
+    "key": "nobel-medicine",
+    "field": "bio",
+    "prompt": "Name a Nobel laureate in Medicine",
+    "where": "?e wdt:P166 wd:Q80061.",
+    "surname": true,
+    "people": true,
+    "expect": [
+      "alexander fleming",
+      "pavlov",
+      "watson",
+      "crick"
+    ]
+  },
+  {
+    "key": "biologist",
+    "field": "bio",
+    "prompt": "Name a biologist",
+    "where": "?e wdt:P106/wdt:P279* wd:Q864503; wdt:P31 wd:Q5.",
+    "surname": true,
+    "people": true,
+    "min": 50,
+    "limit": 500,
+    "expect": [
+      "darwin",
+      "mendel",
+      "pasteur"
+    ]
+  },
+  {
+    "key": "model-organism",
+    "field": "bio",
+    "prompt": "Name a model organism",
+    "where": "?e wdt:P31/wdt:P279* wd:Q213907.",
+    "min": 5,
+    "titles": true,
+    "expect": [
+      "drosophila melanogaster",
+      "e. coli",
+      "zebrafish",
+      "c. elegans"
+    ]
+  },
+  {
+    "key": "extinction",
+    "field": "bio",
+    "prompt": "Name an extinction event",
+    "where": "?e wdt:P31/wdt:P279* wd:Q55814.",
+    "expect": [
+      "holocene extinction"
+    ]
+  },
+  {
+    "key": "moon-jupiter",
+    "field": "space",
+    "prompt": "Name a moon of Jupiter",
+    "where": "?e wdt:P31/wdt:P279* wd:Q2537. ?e wdt:P397 wd:Q319.",
+    "expect": [
+      "io",
+      "europa",
+      "ganymede",
+      "callisto"
+    ]
+  },
+  {
+    "key": "moon-saturn",
+    "field": "space",
+    "prompt": "Name a moon of Saturn",
+    "where": "?e wdt:P31/wdt:P279* wd:Q2537. ?e wdt:P397 wd:Q193.",
+    "expect": [
+      "titan",
+      "enceladus",
+      "mimas"
+    ]
+  },
+  {
+    "key": "moon",
+    "field": "space",
+    "prompt": "Name a moon",
+    "where": "?e wdt:P31/wdt:P279* wd:Q2537.",
+    "min": 25,
+    "expect": [
+      "moon",
+      "titan",
+      "phobos",
+      "europa",
+      "triton",
+      "charon"
+    ]
+  },
+  {
+    "key": "constellation",
+    "field": "space",
+    "prompt": "Name a constellation",
+    "where": "?e wdt:P31/wdt:P279* wd:Q8928.",
+    "min": 40,
+    "letters": true,
+    "expect": [
+      "orion",
+      "ursa major",
+      "cassiopeia",
+      "scorpius"
+    ]
+  },
+  {
+    "key": "space-probe",
+    "field": "space",
+    "prompt": "Name a space probe",
+    "where": "?e wdt:P31/wdt:P279* wd:Q26529.",
+    "min": 10,
+    "expect": [
+      "voyager 1",
+      "voyager 2",
+      "new horizons",
+      "cassini",
+      "juno"
+    ]
+  },
+  {
+    "key": "space-telescope",
+    "field": "space",
+    "prompt": "Name a space telescope",
+    "where": "?e wdt:P31/wdt:P279* wd:Q148578.",
+    "min": 4,
+    "strip": [
+      "space",
+      "telescope",
+      "observatory",
+      "x-ray"
+    ],
+    "expect": [
+      "hubble",
+      "james webb",
+      "kepler",
+      "spitzer",
+      "chandra"
+    ]
+  },
+  {
+    "key": "astronaut",
+    "field": "space",
+    "prompt": "Name an astronaut",
+    "where": "?e wdt:P106/wdt:P279* wd:Q11631; wdt:P31 wd:Q5.",
+    "surname": true,
+    "people": true,
+    "min": 40,
+    "limit": 500,
+    "expect": [
+      "neil armstrong",
+      "yuri gagarin",
+      "buzz aldrin",
+      "sally ride"
+    ]
+  },
+  {
+    "key": "rocket",
+    "field": "space",
+    "prompt": "Name a rocket",
+    "where": "{ ?e wdt:P31/wdt:P279* wd:Q109542585. } UNION { ?e wdt:P279+ wd:Q697175. }",
+    "min": 8,
+    "expect": [
+      "saturn v",
+      "falcon 9",
+      "starship",
+      "ariane 5"
+    ]
+  },
+  {
+    "key": "crewed-spacecraft",
+    "field": "space",
+    "prompt": "Name a crewed spacecraft",
+    "where": "{ ?e wdt:P31/wdt:P279* wd:Q7217761. } UNION { ?e wdt:P279+ wd:Q7217761. }",
+    "min": 8,
+    "expect": [
+      "soyuz",
+      "mir",
+      "iss"
+    ]
+  },
+  {
+    "key": "space-station",
+    "field": "space",
+    "prompt": "Name a space station",
+    "where": "?e wdt:P31/wdt:P279* wd:Q25956.",
+    "min": 4,
+    "expect": [
+      "iss",
+      "mir",
+      "skylab",
+      "tiangong"
+    ]
+  },
+  {
+    "key": "galaxy",
+    "field": "space",
+    "prompt": "Name a galaxy",
+    "where": "?e wdt:P31/wdt:P279* wd:Q318.",
+    "min": 20,
+    "strip": [
+      "galaxy"
+    ],
+    "expect": [
+      "milky way",
+      "andromeda",
+      "triangulum",
+      "sombrero galaxy"
+    ]
+  },
+  {
+    "key": "nebula",
+    "field": "space",
+    "prompt": "Name a nebula",
+    "where": "?e wdt:P31/wdt:P279* wd:Q42372.",
+    "min": 15,
+    "strip": [
+      "nebula"
+    ],
+    "expect": [
+      "orion nebula",
+      "crab nebula",
+      "horsehead nebula"
+    ]
+  },
+  {
+    "key": "exoplanet",
+    "field": "space",
+    "prompt": "Name an exoplanet",
+    "where": "?e wdt:P31 wd:Q44559.",
+    "min": 20,
+    "expect": [
+      "proxima centauri b",
+      "kepler-22b",
+      "51 pegasi b"
+    ]
+  },
+  {
+    "key": "asteroid",
+    "field": "space",
+    "prompt": "Name an asteroid",
+    "where": "?e wdt:P31 wd:Q3863.",
+    "min": 40,
+    "expect": [
+      "ceres",
+      "vesta",
+      "pallas",
+      "eros"
+    ]
+  },
+  {
+    "key": "comet",
+    "field": "space",
+    "prompt": "Name a comet",
+    "where": "?e wdt:P31/wdt:P279* wd:Q3559.",
+    "min": 15,
+    "strip": [
+      "comet"
+    ],
+    "expect": [
+      "halley's comet",
+      "hale-bopp",
+      "shoemaker-levy 9"
+    ]
+  },
+  {
+    "key": "meteor-shower",
+    "field": "space",
+    "prompt": "Name a meteor shower",
+    "where": "?e wdt:P31/wdt:P279* wd:Q105000.",
+    "expect": [
+      "perseids",
+      "leonids",
+      "geminids"
+    ]
+  },
+  {
+    "key": "lunar-crater",
+    "field": "space",
+    "prompt": "Name a crater on the Moon",
+    "where": "?e wdt:P31/wdt:P279* wd:Q55818. ?e wdt:P376 wd:Q405.",
+    "min": 12,
+    "limit": 600,
+    "expect": [
+      "tycho",
+      "copernicus",
+      "clavius"
+    ]
+  },
+  {
+    "key": "lunar-mare",
+    "field": "space",
+    "prompt": "Name a lunar mare",
+    "where": "?e wdt:P31/wdt:P279* wd:Q180874.",
+    "strip": [
+      "mare"
+    ],
+    "expect": [
+      "mare tranquillitatis",
+      "sea of tranquility",
+      "mare imbrium"
+    ]
+  },
+  {
+    "key": "observatory",
+    "field": "space",
+    "prompt": "Name an observatory",
+    "where": "?e wdt:P31/wdt:P279* wd:Q62832.",
+    "min": 20,
+    "strip": [
+      "observatory"
+    ],
+    "expect": [
+      "palomar",
+      "greenwich",
+      "arecibo"
+    ]
+  },
+  {
+    "key": "astronomer",
+    "field": "space",
+    "prompt": "Name an astronomer",
+    "where": "?e wdt:P106/wdt:P279* wd:Q11063; wdt:P31 wd:Q5.",
+    "surname": true,
+    "people": true,
+    "min": 55,
+    "limit": 500,
+    "expect": [
+      "galileo",
+      "kepler",
+      "copernicus",
+      "hubble",
+      "sagan"
+    ]
+  },
+  {
+    "key": "space-agency",
+    "field": "space",
+    "prompt": "Name a space agency",
+    "where": "?e wdt:P31/wdt:P279* wd:Q17505024.",
+    "min": 5,
+    "expect": [
+      "nasa",
+      "esa",
+      "isro",
+      "jaxa",
+      "roscosmos"
+    ]
+  },
+  {
+    "key": "supernova",
+    "field": "space",
+    "prompt": "Name a supernova",
+    "where": "?e wdt:P31/wdt:P279* wd:Q3937.",
+    "min": 8,
+    "expect": [
+      "sn 1987a",
+      "kepler's supernova"
+    ]
+  },
+  {
+    "key": "radio-telescope",
+    "field": "space",
+    "prompt": "Name a radio telescope",
+    "where": "?e wdt:P31/wdt:P279* wd:Q184356.",
+    "min": 5,
+    "strip": [
+      "radio",
+      "telescope",
+      "observatory"
+    ],
+    "expect": [
+      "arecibo",
+      "very large array",
+      "green bank"
+    ]
+  },
+  {
+    "key": "nasa-program",
+    "field": "space",
+    "prompt": "Name a NASA program",
+    "where": "{ ?e wdt:P31/wdt:P279* wd:Q21605492. } UNION { ?e wdt:P31 wd:Q13226541; wdt:P137 wd:Q23548. }",
+    "strip": [
+      "program",
+      "project"
+    ],
+    "expect": [
+      "apollo",
+      "gemini",
+      "mercury",
+      "artemis",
+      "space shuttle"
+    ]
+  },
+  {
+    "key": "mineral",
+    "field": "earth",
+    "prompt": "Name a mineral",
+    "where": "?e wdt:P31 wd:Q12089225.",
+    "min": 14,
+    "limit": 800,
+    "letters": true,
+    "expect": [
+      "quartz",
+      "diamond",
+      "pyrite",
+      "calcite"
+    ]
+  },
+  {
+    "key": "gemstone",
+    "field": "earth",
+    "prompt": "Name a gemstone",
+    "where": "?e wdt:P279+ wd:Q83437.",
+    "min": 5,
+    "expect": [
+      "diamond",
+      "ruby",
+      "emerald",
+      "sapphire"
+    ]
+  },
+  {
+    "key": "volcano",
+    "field": "earth",
+    "prompt": "Name a volcano",
+    "where": "{ ?e wdt:P31/wdt:P279* wd:Q8072. } UNION { ?e wdt:P31/wdt:P279* wd:Q159954. }",
+    "min": 35,
+    "limit": 600,
+    "strip": [
+      "mount",
+      "volcano"
+    ],
+    "expect": [
+      "vesuvius",
+      "etna",
+      "krakatoa",
+      "mount st. helens",
+      "fuji",
+      "kilauea"
+    ]
+  },
+  {
+    "key": "tectonic-plate",
+    "field": "earth",
+    "prompt": "Name a tectonic plate",
+    "where": "?e wdt:P31/wdt:P279* wd:Q215680.",
+    "strip": [
+      "plate"
+    ],
+    "expect": [
+      "pacific plate",
+      "eurasian plate",
+      "nazca plate"
+    ]
+  },
+  {
+    "key": "rock",
+    "field": "earth",
+    "prompt": "Name a type of rock",
+    "where": "?e (wdt:P31|wdt:P279)/wdt:P279* wd:Q8063.",
+    "min": 12,
+    "expect": [
+      "granite",
+      "basalt",
+      "limestone",
+      "marble",
+      "sandstone",
+      "obsidian"
+    ]
+  },
+  {
+    "key": "landform",
+    "field": "earth",
+    "prompt": "Name a type of landform",
+    "where": "?e wdt:P279+ wd:Q271669.",
+    "min": 30,
+    "expect": [
+      "mountain",
+      "valley",
+      "canyon",
+      "plateau",
+      "fjord"
+    ]
+  },
+  {
+    "key": "biome",
+    "field": "earth",
+    "prompt": "Name a biome",
+    "where": "?e wdt:P31|wdt:P279 wd:Q101998.",
+    "min": 5,
+    "expect": [
+      "tundra",
+      "taiga",
+      "desert",
+      "savanna"
+    ]
+  },
+  {
+    "key": "ocean-current",
+    "field": "earth",
+    "prompt": "Name an ocean current",
+    "where": "?e wdt:P31/wdt:P279* wd:Q129558.",
+    "strip": [
+      "current"
+    ],
+    "expect": [
+      "gulf stream",
+      "humboldt current",
+      "kuroshio"
+    ]
+  },
+  {
+    "key": "cloud",
+    "field": "earth",
+    "prompt": "Name a type of cloud",
+    "where": "?e (wdt:P31|wdt:P279)/wdt:P279* wd:Q8074.",
+    "min": 5,
+    "strip": [
+      "cloud"
+    ],
+    "expect": [
+      "cumulus",
+      "cirrus",
+      "stratus",
+      "cumulonimbus"
+    ]
+  },
+  {
+    "key": "wind",
+    "field": "earth",
+    "prompt": "Name a named wind",
+    "where": "?e wdt:P31|wdt:P279 wd:Q8094.",
+    "min": 4,
+    "expect": [
+      "sirocco",
+      "mistral",
+      "trade winds",
+      "chinook"
+    ]
+  },
+  {
+    "key": "geologic-time",
+    "field": "earth",
+    "prompt": "Name a geological period or epoch",
+    "where": "{ ?e wdt:P31/wdt:P279* wd:Q392928. } UNION { ?e wdt:P31/wdt:P279* wd:Q754897. }",
+    "min": 10,
+    "expect": [
+      "jurassic",
+      "cretaceous",
+      "cambrian",
+      "holocene",
+      "pleistocene"
+    ]
+  },
+  {
+    "key": "impact-crater",
+    "field": "earth",
+    "prompt": "Name an impact crater on Earth",
+    "where": "?e wdt:P31/wdt:P279* wd:Q55818. ?e wdt:P17 ?country.",
+    "min": 10,
+    "strip": [
+      "crater"
+    ],
+    "expect": [
+      "chicxulub",
+      "meteor crater",
+      "vredefort"
+    ]
+  }
+]

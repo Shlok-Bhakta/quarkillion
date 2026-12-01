@@ -1,0 +1,90 @@
+# Quarkillion
+
+A daily STEM guessing game. Seven prompts ("Name a sorting algorithm"), one answer each. Any right answer scores, and the less famous it is, the deeper into matter it takes you: leaf, cell, DNA, atom, nucleus, quark.
+
+Play: https://shlok-bhakta.github.io/quarkillion/
+
+## How it works
+
+Nobody's answers are collected, so "rare" can't mean "rare among players". Instead it comes from Wikidata:
+
+- **A prompt is a Wikidata category.** `catalog/catalog.json` lists them: a prompt, and the SPARQL pattern that selects its members (every sorting algorithm, every moon of Jupiter, every Turing Award winner).
+- **Its members are the answers.** Their names and aliases are what a typed answer is checked against, so "Au" is gold and "bubblesort" is bubble sort. A small typo in a long answer is forgiven.
+- **Fame is the sitelink count**: how many language editions of Wikipedia have an article on the answer. Answers are ranked by it, and the rank decides the depth. The bands widen as they go down, so the first few answers everyone thinks of stay at the surface.
+
+| Depth | | Points |
+| --- | --- | --- |
+| Leaf | 🍃 | 10 |
+| Cell | 🦠 | 20 |
+| DNA | 🧬 | 35 |
+| Atom | ⚛️ | 55 |
+| Nucleus | 💥 | 80 |
+| Quark | ✨ | 100 |
+| Not on the list (three tries) | ⬛ | 0 |
+
+On some days one prompt adds a twist: the answer has to start with a given letter.
+
+## A day's puzzle
+
+A GitHub Action (`.github/workflows/deploy.yml`) runs every night. For each day through the day after tomorrow that has no puzzle yet, `scripts/generate.ts`:
+
+1. orders the catalog by how long ago each prompt was last used, with a shuffle seeded by the date to break ties;
+2. takes seven, at most two per field and one about people;
+3. fetches each one's answers from Wikidata and writes `public/days/YYYY-MM-DD.json`.
+
+The file is committed and never rewritten, so everyone is scored against the same answers even if Wikipedia changes during the day. Then the site is built and published to GitHub Pages. The game itself is static: your progress and streak live in your browser, and nothing is sent anywhere.
+
+## The result
+
+Finishing copies this, which the crew's Dailies page reads:
+
+```
+Quarkillion #12 🔬
+300
+
+🧬💥🍃🦠⬛⚛️✨
+
+https://shlok-bhakta.github.io/quarkillion
+```
+
+## Adding prompts
+
+```sh
+npm run discover -- Q8366 20 2000    # kinds of algorithm with 20 to 2000 members
+npm run check-catalog -- my-new-key  # fetch one prompt and print a sample of each depth
+npm run check-catalog                # the whole catalog
+```
+
+`discover` lists the subclasses of a broad Wikidata class with how many members each has. Pick the ones that make a good question, add them to `catalog/catalog.json`, and read what `check-catalog` prints before committing: Wikidata's categories are loose, and a pattern that looks right can pull in nonsense. An entry:
+
+```json
+{
+  "key": "sorting-algorithm",
+  "field": "cs",
+  "prompt": "Name a sorting algorithm",
+  "where": "?e wdt:P31/wdt:P279* wd:Q181593.",
+  "strip": ["sort", "sorting", "algorithm"]
+}
+```
+
+- `where`: a SPARQL pattern binding `?e` to each answer.
+- `min`: the fewest sitelinks an answer needs (default 1). Raise it to drop obscure stubs.
+- `limit`: the most answers kept, most famous first (default 1000).
+- `strip`: words a player can leave out ("bubble" for "bubble sort").
+- `surname` and `people`: for prompts about people. A surname alone is accepted, and a day has at most one of them.
+- `letters`: `true` lets this prompt get the starts-with twist. Only for big, familiar categories: a letter needs 15 answers to be used.
+- `titles`: `true` shows the English Wikipedia title instead of the Wikidata label. For species, whose labels are often Latin.
+- `expect`: answers everyone would give. `check-catalog` fails if one isn't accepted, and the nightly job skips the prompt that day.
+
+## Developing
+
+Node 22.18 or newer.
+
+```sh
+npm install
+npm run generate   # writes the missing puzzles into public/days
+npm run dev
+npm test
+```
+
+`shared/` holds the game's logic (matching, depths, the share text), used by both the page and the scripts. `src/` is the page. `scripts/` talks to Wikidata.
