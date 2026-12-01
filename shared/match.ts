@@ -47,3 +47,34 @@ export function findAnswer(input: string, prompt: Prompt): Answer | null {
   }
   return found;
 }
+
+const SUGGESTIONS = 3;
+const PREFIX_SHARE = 0.6;
+const suggestTypos = (length: number) => (length >= 14 ? 3 : length >= 8 ? 2 : length >= 5 ? 1 : 0);
+
+export function suggest(input: string, prompt: Prompt): Answer[] {
+  const typed = normalize(input);
+  if (typed.length < 4 || (prompt.twist && !typed.startsWith(prompt.twist.toLowerCase()))) return [];
+  const limit = suggestTypos(typed.length);
+  const digits = digitsOf(typed);
+  const found: { answer: Answer; distance: number }[] = [];
+  for (const answer of prompt.answers) {
+    let best = Number.POSITIVE_INFINITY;
+    for (const key of answer.keys) {
+      if (key === typed) {
+        best = Number.POSITIVE_INFINITY;
+        break;
+      } else if (key.startsWith(typed) && typed.length >= key.length * PREFIX_SHARE) best = Math.min(best, 0.5);
+      else if (limit > 0 && digitsOf(key) === digits) {
+        const distance = editDistance(typed, key, limit);
+        if (distance <= limit) best = Math.min(best, distance);
+      }
+    }
+    if (best <= limit || best === 0.5) found.push({ answer, distance: best });
+    if (answer.keys.includes(typed)) return [];
+  }
+  return found
+    .sort((a, b) => a.distance - b.distance || a.answer.rank - b.answer.rank)
+    .slice(0, SUGGESTIONS)
+    .map(({ answer }) => answer);
+}

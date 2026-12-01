@@ -1,12 +1,12 @@
 import { describe, expect, test } from "vitest";
 import { buildAnswers, lettersWithEnough, mergeDuplicates, pack, unpack } from "./build.ts";
 import { addDays, dayNumber, dayOfNumber, localDay } from "./days.ts";
-import { findAnswer } from "./match.ts";
+import { findAnswer, suggest } from "./match.ts";
 import { keysFor, normalize } from "./normalize.ts";
 import { randomFrom, seedOf } from "./random.ts";
 import { fits, leastRecentFirst } from "./select.ts";
 import { shareText } from "./share.ts";
-import { scoreOf, tierBounds, tierOfRank, TIERS } from "./tiers.ts";
+import { percentText, rarityOf, scoreOf, tierOfRarity, TIERS } from "./tiers.ts";
 import type { CatalogEntry, Prompt, RawAnswer } from "./types.ts";
 
 const raw = (label: string, links: number, aliases: string[] = [], title: string | null = label): RawAnswer => ({ id: label, label, links, title, aliases });
@@ -55,24 +55,37 @@ describe("normalize", () => {
 });
 
 describe("tiers", () => {
-  test("bounds rise with depth and always leave room in every tier", () => {
-    for (const count of [20, 47, 118, 600, 1500]) {
-      const bounds = tierBounds(count);
-      expect(bounds).toEqual([...bounds].sort((a, b) => a - b));
-      expect(new Set(bounds).size).toBe(bounds.length);
-      expect(bounds[bounds.length - 1]).toBeLessThan(count);
-    }
+  test("the depth is read off the rarity, so the verdict and the percent agree", () => {
+    expect([100, 51, 50, 26, 25, 13, 12, 6, 5, 2, 1.5, 0.1].map(tierOfRarity)).toEqual([0, 0, 1, 1, 2, 2, 3, 3, 4, 4, 5, 5]);
   });
 
-  test("a less famous answer never scores lower", () => {
-    let last = 0;
-    for (let rank = 1; rank <= 118; rank++) {
-      const tier = tierOfRank(rank, 118);
-      expect(tier).toBeGreaterThanOrEqual(last);
-      last = tier;
-    }
-    expect(tierOfRank(1, 118)).toBe(0);
-    expect(tierOfRank(118, 118)).toBe(TIERS.length - 1);
+  test("a less famous answer never scores lower, and the list spans every depth", () => {
+    const answers = buildAnswers(
+      Array.from({ length: 120 }, (_, i) => raw(`answer ${i}`, Math.round(300 / (1 + i * 0.4)))),
+      {},
+    );
+    const tiers = answers.map((a) => a.tier);
+    expect(tiers).toEqual([...tiers].sort((a, b) => a - b));
+    expect(tiers[0]).toBe(0);
+    expect(tiers[tiers.length - 1]).toBe(TIERS.length - 1);
+    expect(new Set(tiers).size).toBe(TIERS.length);
+  });
+
+  test("rarity is the share of guesses that would go as deep, with recall growing as fame cubed", () => {
+    const answers = buildAnswers([raw("a", 50), raw("b", 30), raw("c", 15), raw("d", 4), raw("e", 1)], {});
+    expect(rarityOf(1, answers)).toBe(100);
+    expect(rarityOf(3, answers)).toBeCloseTo((100 * (15 ** 3 + 4 ** 3 + 1)) / (50 ** 3 + 30 ** 3 + 15 ** 3 + 4 ** 3 + 1));
+    expect(rarityOf(5, answers)).toBeLessThan(0.001);
+    expect(percentText(rarityOf(5, answers))).toBe("0.1%");
+    const tied = buildAnswers([raw("a", 50), ...Array.from({ length: 40 }, (_, i) => raw(`t${i}`, 10))], {});
+    expect(rarityOf(2, tied)).toBeCloseTo((100 * 10 ** 3) / (50 ** 3 + 40 * 10 ** 3));
+    const old = answers.map(({ links: _, ...rest }) => rest);
+    expect(rarityOf(5, old)).toBe(20);
+    expect(percentText(100)).toBe("100%");
+    expect(percentText(6.2)).toBe("7%");
+    expect(percentText(0.13)).toBe("0.2%");
+    expect(percentText(0.01)).toBe("0.1%");
+    expect(percentText(1)).toBe("1%");
   });
 
   test("a miss scores nothing", () => {
@@ -133,9 +146,12 @@ describe("building a prompt's answers", () => {
     expect(lettersWithEnough(rows)).toEqual(["p"]);
   });
 
-  test("a day survives packing", () => {
+  test("a day survives packing, with or without fame", () => {
     const day = { day: "2026-12-01", number: 1, prompts: [promptOf(SORTS)] };
     expect(unpack(JSON.parse(JSON.stringify(pack(day))))).toEqual(day);
+    const old = { ...day, prompts: day.prompts.map((p) => ({ ...p, answers: p.answers.map(({ links: _, ...rest }) => rest) })) };
+    expect(pack(old).prompts[0]).not.toHaveProperty("fame");
+    expect(unpack(JSON.parse(JSON.stringify(pack(old))))).toEqual(old);
   });
 });
 
@@ -184,6 +200,46 @@ describe("matching what was typed", () => {
     expect(findAnswer("Apollo 12", missions)?.label).toBe("Apollo 12");
     expect(findAnswer("Appollo 13", missions)).toBeNull();
     expect(findAnswer("Voyaegr 2", missions)?.label).toBe("Voyager 2");
+  });
+});
+
+describe("did you mean", () => {
+  const prompt = promptOf(
+    [raw("quicksort", 58), raw("bubble sort", 56, ["sinking sort"]), raw("Kruskal's algorithm", 40), raw("heapsort", 39), raw("Zig", 30), raw("Zimbu", 2), raw("Apollo 11", 9), raw("Apollo 12", 8)],
+    { strip: ["sort", "algorithm"] },
+  );
+  const names = (typed: string) => suggest(typed, prompt).map((a) => a.label);
+
+  test("a near miss offers the answer it's close to", () => {
+    expect(names("quiksort")).toEqual(["quicksort"]);
+    expect(names("kruskel")).toEqual(["Kruskal's algorithm"]);
+    expect(names("bubbel sort")).toEqual(["bubble sort"]);
+    expect(names("heepsort")).toEqual(["heapsort"]);
+  });
+
+  test("most of a name typed so far offers the rest", () => {
+    expect(names("kruskals algo")).toEqual(["Kruskal's algorithm"]);
+    expect(names("quicks")).toEqual(["quicksort"]);
+  });
+
+  test("a few letters never list what's out there", () => {
+    expect(names("zi")).toEqual([]);
+    expect(names("zim")).toEqual([]);
+    expect(names("qui")).toEqual([]);
+    expect(names("quic")).toEqual([]);
+    expect(names("sort")).toEqual([]);
+  });
+
+  test("numbers have to agree, and an answer already typed exactly offers nothing", () => {
+    expect(names("apollo 13")).toEqual([]);
+    expect(names("apollo 12")).toEqual([]);
+    expect(names("heapsort")).toEqual([]);
+  });
+
+  test("under a letter twist only answers typed with that letter are offered", () => {
+    const twisted: Prompt = { ...prompt, twist: "Q" };
+    expect(suggest("quiksort", twisted).map((a) => a.label)).toEqual(["quicksort"]);
+    expect(suggest("heepsort", twisted)).toEqual([]);
   });
 });
 

@@ -4,6 +4,7 @@ export type Answer = {
   rank: number;
   wiki: string | null;
   keys: string[];
+  links?: number;
 };
 
 export type Prompt = {
@@ -25,7 +26,7 @@ export type PackedAnswer = [label: string, tier: number, rank: number, wiki: str
 export type PackedDay = {
   day: string;
   number: number;
-  prompts: { key: string; field: string; text: string; twist: string | null; answers: PackedAnswer[] }[];
+  prompts: { key: string; field: string; text: string; twist: string | null; answers: PackedAnswer[]; fame?: number[] }[];
 };
 
 export type CatalogEntry = {

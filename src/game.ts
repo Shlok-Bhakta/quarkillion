@@ -4,6 +4,7 @@ import { PROMPTS_PER_DAY, scoreOf } from "../shared/tiers.ts";
 import type { Day } from "../shared/types.ts";
 
 export const TRIES = 3;
+export const SECONDS = 30;
 
 export type Outcome = {
   label: string | null;
@@ -15,6 +16,7 @@ export type Outcome = {
 export type Game = {
   outcomes: Outcome[];
   misses: number;
+  startedAt: number | null;
 };
 
 export type Stats = { played: number; streak: number; best: number };
@@ -24,17 +26,19 @@ const HISTORY_KEY = "quarkillion:history";
 const KEPT_DAYS = 400;
 const gameKey = (day: string) => `quarkillion:day:${day}`;
 
-export const newGame = (): Game => ({ outcomes: [], misses: 0 });
+export const newGame = (): Game => ({ outcomes: [], misses: 0, startedAt: null });
 export const isDone = (game: Game) => game.outcomes.length >= PROMPTS_PER_DAY;
 export const tiersOf = (game: Game) => game.outcomes.map((outcome) => outcome.tier);
 export const triesLeft = (game: Game) => TRIES - game.misses;
+export const begin = (game: Game, now: number): Game => (game.startedAt === null && !isDone(game) ? { ...game, startedAt: now } : game);
+export const msLeft = (game: Game, now: number) => (game.startedAt === null ? SECONDS * 1000 : Math.max(0, SECONDS * 1000 - (now - game.startedAt)));
 
 export function guess(game: Game, day: Day, input: string): Game {
   if (isDone(game)) return game;
   const answer = findAnswer(input, day.prompts[game.outcomes.length]);
   if (answer) {
     const outcome = { label: answer.label, tier: answer.tier, rank: answer.rank, wiki: answer.wiki };
-    return { outcomes: [...game.outcomes, outcome], misses: 0 };
+    return { outcomes: [...game.outcomes, outcome], misses: 0, startedAt: null };
   }
   if (game.misses + 1 >= TRIES) return skip(game);
   return { ...game, misses: game.misses + 1 };
@@ -42,7 +46,12 @@ export function guess(game: Game, day: Day, input: string): Game {
 
 export function skip(game: Game): Game {
   if (isDone(game)) return game;
-  return { outcomes: [...game.outcomes, MISSED], misses: 0 };
+  return { outcomes: [...game.outcomes, MISSED], misses: 0, startedAt: null };
+}
+
+export function timeUp(game: Game, day: Day, draft: string): Game {
+  const answered = guess({ ...game, misses: 0 }, day, draft);
+  return answered.outcomes.length > game.outcomes.length ? answered : skip(game);
 }
 
 function read<T>(key: string): T | null {
@@ -64,7 +73,8 @@ function write(key: string, value: unknown) {
 
 export function loadGame(day: string): Game {
   const saved = read<Game>(gameKey(day));
-  return saved && Array.isArray(saved.outcomes) ? { outcomes: saved.outcomes, misses: saved.misses ?? 0 } : newGame();
+  if (!saved || !Array.isArray(saved.outcomes)) return newGame();
+  return { outcomes: saved.outcomes, misses: saved.misses ?? 0, startedAt: saved.startedAt ?? null };
 }
 
 export function saveGame(day: string, game: Game) {

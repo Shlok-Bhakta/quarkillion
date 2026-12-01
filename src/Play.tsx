@@ -1,16 +1,21 @@
-import { useEffect, useRef, useState, type FormEvent } from "react";
+import { AnimatePresence, motion } from "motion/react";
+import { useEffect, useMemo, useRef, useState, type CSSProperties, type FormEvent } from "react";
 import { flushSync } from "react-dom";
-import { pointsOf, PROMPTS_PER_DAY } from "../shared/tiers.ts";
+import { findAnswer, suggest } from "../shared/match.ts";
+import { MISS, percentText, pointsOf, PROMPTS_PER_DAY, rarityOf, TIERS } from "../shared/tiers.ts";
 import type { Day, Prompt } from "../shared/types.ts";
-import { triesLeft, type Game, type Outcome } from "./game.ts";
-import { DIVE_STEP_MS, prefersStill } from "./motion.ts";
+import { msLeft, SECONDS, TRIES, triesLeft, type Game, type Outcome } from "./game.ts";
+import { DIVE_STEP_MS, prefersStill, useTicked } from "./motion.ts";
 import { Scope } from "./Scope.tsx";
 
-function ordinal(n: number): string {
-  const tail = n % 100;
-  const suffix = tail >= 11 && tail <= 13 ? "th" : (["th", "st", "nd", "rd"][n % 10] ?? "th");
-  return `${n}${suffix}`;
-}
+const LOW_MS = 8000;
+const tierVar = (tier: number | null) => ({ "--tier": tier === null ? "var(--lost)" : `var(--t${tier})` }) as CSSProperties;
+const swap = {
+  initial: { opacity: 0, y: 14, filter: "blur(8px)" },
+  animate: { opacity: 1, y: 0, filter: "blur(0px)" },
+  exit: { opacity: 0, y: -14, filter: "blur(8px)" },
+  transition: { duration: 0.32 },
+};
 
 function useDive(target: number | null): number {
   const [level, setLevel] = useState(0);
@@ -30,6 +35,17 @@ function useDive(target: number | null): number {
   return target === null ? 0 : Math.min(level, target);
 }
 
+function useMsLeft(game: Game, running: boolean): number {
+  const [now, setNow] = useState(() => Date.now());
+  useEffect(() => {
+    if (!running) return;
+    setNow(Date.now());
+    const timer = setInterval(() => setNow(Date.now()), 100);
+    return () => clearInterval(timer);
+  }, [running, game.startedAt]);
+  return msLeft(game, Math.max(now, game.startedAt ?? 0));
+}
+
 export function PromptText({ prompt }: { prompt: Prompt }) {
   return (
     <>
@@ -45,42 +61,90 @@ export function PromptText({ prompt }: { prompt: Prompt }) {
 }
 
 function Readout({ outcome, prompt }: { outcome: Outcome; prompt: Prompt }) {
-  const lost = outcome.tier === null;
+  const tier = outcome.tier;
+  const points = useTicked(pointsOf(tier), 0.8);
+  const rarity = useTicked(outcome.rank === null ? 100 : rarityOf(outcome.rank, prompt.answers), 0.9, 100);
   return (
-    <div className="readout" data-lost={lost || undefined} style={{ "--tier": lost ? "var(--lost)" : `var(--t${outcome.tier})` } as React.CSSProperties}>
-      <div className="readout-text">
-        <strong>{outcome.label ?? "Out of focus"}</strong>
-        <span>{lost ? "No answer on the list" : outcome.rank === 1 ? `The best known of ${prompt.answers.length}` : `${ordinal(outcome.rank!)} best known of ${prompt.answers.length}`}</span>
+    <motion.div className="readout" style={tierVar(tier)} initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.35 }}>
+      <div className="readout-top">
+        <motion.p className="verdict" initial={{ scale: 0.6 }} animate={{ scale: 1 }} transition={{ type: "spring", stiffness: 420, damping: 16 }}>
+          {tier === null ? MISS.verdict : TIERS[tier].verdict}
+        </motion.p>
+        <output className="points">+{Math.round(points)}</output>
       </div>
-      <output className="points">+{pointsOf(outcome.tier)}</output>
-    </div>
+      <strong className="answer">{outcome.label ?? "Nothing landed"}</strong>
+      <p className="rarity">
+        {outcome.rank === null ? (
+          "No answer on the list in time."
+        ) : (
+          <>
+            Top <b>{percentText(rarity)}</b> most obscure: only {percentText(rarity)} of guesses go this deep
+          </>
+        )}
+      </p>
+    </motion.div>
   );
 }
 
-export function Play(props: { day: Day; game: Game; revealing: boolean; onGuess: (input: string) => void; onSkip: () => void; onNext: () => void }) {
+export function Play(props: {
+  day: Day;
+  game: Game;
+  revealing: boolean;
+  onBegin: () => void;
+  onGuess: (input: string) => void;
+  onSkip: () => void;
+  onTimeUp: (draft: string) => void;
+  onNext: () => void;
+}) {
   const { day, game, revealing } = props;
   const index = revealing ? game.outcomes.length - 1 : game.outcomes.length;
   const prompt = day.prompts[index];
   const outcome = revealing ? game.outcomes[index] : null;
+  const running = outcome === null;
   const [draft, setDraft] = useState("");
   const [armed, setArmed] = useState(false);
+  const [nudged, setNudged] = useState(false);
   const input = useRef<HTMLInputElement>(null);
   const entry = useRef<HTMLFormElement>(null);
+  const typed = useRef(draft);
+  typed.current = draft;
   const level = useDive(outcome ? (outcome.tier ?? 0) : null);
   const landed = outcome !== null && (outcome.tier === null || level === outcome.tier);
   const last = index === PROMPTS_PER_DAY - 1;
+  const left = useMsLeft(game, running);
+  const offers = useMemo(() => (running ? suggest(draft, prompt) : []), [running, draft, prompt]);
+  const { onBegin, onTimeUp } = props;
+
+  useEffect(() => {
+    if (running && game.startedAt === null) onBegin();
+  }, [running, game.startedAt, onBegin]);
+
+  useEffect(() => {
+    if (running && game.startedAt !== null && left === 0) onTimeUp(typed.current);
+  }, [running, game.startedAt, left, onTimeUp]);
 
   useEffect(() => {
     if (game.misses === 0 || prefersStill()) return;
-    entry.current?.animate([{ translate: "0" }, { translate: "-7px" }, { translate: "6px" }, { translate: "-3px" }, { translate: "0" }], { duration: 320 });
+    entry.current?.animate([{ translate: "0" }, { translate: "-8px" }, { translate: "7px" }, { translate: "-4px" }, { translate: "0" }], { duration: 320 });
   }, [game.misses]);
+
+  const clear = () => {
+    setDraft("");
+    setArmed(false);
+    setNudged(false);
+  };
+
+  const send = (text: string) => {
+    props.onGuess(text);
+    clear();
+  };
 
   const submit = (event: FormEvent) => {
     event.preventDefault();
-    if (!draft.trim()) return;
-    props.onGuess(draft);
-    setArmed(false);
-    setDraft("");
+    const text = draft.trim();
+    if (!text) return;
+    if (findAnswer(text, prompt) || offers.length === 0) send(text);
+    else setNudged(true);
   };
 
   const next = () => {
@@ -90,8 +154,7 @@ export function Play(props: { day: Day; game: Game; revealing: boolean; onGuess:
 
   const skip = () => {
     if (!armed) return setArmed(true);
-    setArmed(false);
-    setDraft("");
+    clear();
     props.onSkip();
   };
 
@@ -103,34 +166,47 @@ export function Play(props: { day: Day; game: Game; revealing: boolean; onGuess:
           {day.prompts.map((p, i) => {
             const done = game.outcomes[i];
             const shown = done && (i < index || landed);
-            return (
-              <li
-                key={p.key}
-                data-state={shown ? (done.tier === null ? "lost" : "done") : i === index ? "now" : "ahead"}
-                style={shown && done.tier !== null ? ({ "--tier": `var(--t${done.tier})` } as React.CSSProperties) : undefined}
-              />
-            );
+            return <li key={p.key} data-state={shown ? (done.tier === null ? "lost" : "done") : i === index ? "now" : "ahead"} style={shown ? tierVar(done.tier) : undefined} />;
           })}
         </ol>
       </header>
 
-      <h1 className="prompt">
-        <PromptText prompt={prompt} />
-      </h1>
+      <div className="clock" role="timer" aria-label={`${Math.ceil(left / 1000)} seconds left`} data-low={(running && left <= LOW_MS) || undefined} data-off={!running || undefined}>
+        <span className="clock-bar">
+          <span style={{ scale: `${left / (SECONDS * 1000)} 1` }} />
+        </span>
+        <span className="clock-count">{Math.ceil(left / 1000)}</span>
+        <span className="tries" aria-label={`${triesLeft(game)} of ${TRIES} tries left`}>
+          {Array.from({ length: TRIES }, (_, i) => (
+            <i key={i} data-spent={i >= triesLeft(game) || undefined} />
+          ))}
+        </span>
+      </div>
+
+      <AnimatePresence mode="wait" initial={false}>
+        <motion.h1 key={prompt.key} className="prompt" {...swap}>
+          <PromptText prompt={prompt} />
+        </motion.h1>
+      </AnimatePresence>
 
       <div className="action">
         {outcome ? (
           landed ? (
             <>
               <Readout outcome={outcome} prompt={prompt} />
-              <button className="primary" onClick={next} autoFocus>
+              <motion.button className="primary" onClick={next} autoFocus whileTap={{ scale: 0.97 }} initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 0.5 }}>
                 {last ? "See your result" : "Next prompt"}
-              </button>
+              </motion.button>
             </>
           ) : (
-            <p className="status" aria-live="polite">
-              Diving
-            </p>
+            <div className="descent" style={tierVar(level)} aria-live="polite">
+              <span>Diving</span>
+              <AnimatePresence mode="popLayout" initial={false}>
+                <motion.strong key={level} {...swap} transition={{ duration: 0.2 }}>
+                  {TIERS[level].name}
+                </motion.strong>
+              </AnimatePresence>
+            </div>
           )
         ) : (
           <>
@@ -141,6 +217,7 @@ export function Play(props: { day: Day; game: Game; revealing: boolean; onGuess:
                 onChange={(e) => {
                   setDraft(e.target.value);
                   setArmed(false);
+                  setNudged(false);
                 }}
                 aria-label="Your answer"
                 placeholder="Your answer"
@@ -151,16 +228,27 @@ export function Play(props: { day: Day; game: Game; revealing: boolean; onGuess:
                 spellCheck={false}
                 maxLength={80}
               />
-              <button className="primary" type="submit">
+              <motion.button className="primary" type="submit" whileTap={{ scale: 0.95 }}>
                 Dive
-              </button>
+              </motion.button>
             </form>
             <div className="under">
-              <p className="status" aria-live="polite">
-                {game.misses > 0 ? `Not on the list. ${triesLeft(game)} ${triesLeft(game) === 1 ? "try" : "tries"} left.` : ""}
-              </p>
+              {offers.length > 0 ? (
+                <div className="offers" data-nudged={nudged || undefined} role="group" aria-label="Did you mean">
+                  <span className="offers-ask">{nudged ? "Tap one:" : "Did you mean"}</span>
+                  {offers.map((answer) => (
+                    <motion.button key={answer.label} type="button" className="offer" onClick={() => send(answer.label)} initial={{ opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }} whileTap={{ scale: 0.95 }}>
+                      {answer.label}
+                    </motion.button>
+                  ))}
+                </div>
+              ) : (
+                <p className="status" aria-live="polite">
+                  {game.misses > 0 ? "Not on the list." : ""}
+                </p>
+              )}
               <button className="quiet" type="button" onClick={skip}>
-                {armed ? "Tap again to skip for 0" : "Skip"}
+                {armed ? "Skip for 0?" : "Skip"}
               </button>
             </div>
           </>

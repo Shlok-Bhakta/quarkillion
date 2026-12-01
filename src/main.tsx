@@ -1,4 +1,4 @@
-import "@fontsource-variable/bricolage-grotesque/standard.css";
+import "@fontsource-variable/martian-mono/standard.css";
 import "@fontsource-variable/doto/full.css";
 import "./style.css";
 import { StrictMode } from "react";

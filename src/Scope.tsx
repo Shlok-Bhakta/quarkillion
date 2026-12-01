@@ -1,5 +1,7 @@
-import type { ReactNode } from "react";
+import { AnimatePresence, motion } from "motion/react";
+import { useEffect, type CSSProperties, type ReactNode } from "react";
 import { TIERS } from "../shared/tiers.ts";
+import { useStage } from "./stage/StageProvider.tsx";
 
 const TICKS = Array.from({ length: 72 }, (_, i) => i * 5);
 const HELIX = Array.from({ length: 41 }, (_, i) => {
@@ -97,33 +99,55 @@ const SCENES: ReactNode[] = [
   </g>,
 ];
 
-export function Scope({ level, lost = false }: { level: number; lost?: boolean }) {
+const tierVar = (level: number) => ({ "--tier": `var(--t${level})` }) as CSSProperties;
+const placeOf = (i: number, level: number) => (i < level ? "past" : i > level ? "ahead" : "here");
+
+function FlatScenes({ level }: { level: number }) {
   return (
-    <div className="scope" data-level={level} data-lost={lost || undefined} style={{ "--tier": `var(--t${level})` } as React.CSSProperties}>
-      <svg viewBox="-110 -110 220 220" role="img" aria-label={lost ? "Out of focus" : `${TIERS[level].name}, ${TIERS[level].scale}`}>
-        <circle r="96" className="well" />
-        <g className="ticks">
+    <svg viewBox="-110 -110 220 220" aria-hidden="true">
+      {SCENES.map((scene, i) => (
+        <g key={i} className="scene" data-at={placeOf(i, level)}>
+          {scene}
+        </g>
+      ))}
+    </svg>
+  );
+}
+
+export function Scope({ level, lost = false, legend = false }: { level: number; lost?: boolean; legend?: boolean }) {
+  const { flat, show } = useStage();
+  useEffect(() => show({ level, lost }), [show, level, lost]);
+  const tier = TIERS[level];
+
+  return (
+    <div className="scope" data-lost={lost || undefined} data-legend={legend || undefined} style={tierVar(level)}>
+      <div className="scope-view" data-scope-slot role="img" aria-label={lost ? "Out of focus" : `${tier.name}, ${tier.scale}`}>
+        {flat && <FlatScenes level={level} />}
+        <svg className="reticle" viewBox="-110 -110 220 220" aria-hidden="true">
+          <circle r="104" />
           {TICKS.map((turn) => (
-            <path key={turn} d={turn % 30 === 0 ? "M0,-108 L0,-98" : "M0,-104 L0,-99"} transform={`rotate(${turn})`} />
+            <path key={turn} d={turn % 30 === 0 ? "M0,-108 L0,-97" : "M0,-108 L0,-103"} transform={`rotate(${turn})`} />
           ))}
-        </g>
-        <clipPath id="eyepiece">
-          <circle r="96" />
-        </clipPath>
-        <g clipPath="url(#eyepiece)">
-          {SCENES.map((scene, i) => (
-            <g key={i} className="scene" data-at={i < level ? "past" : i > level ? "ahead" : "here"}>
-              {scene}
-            </g>
-          ))}
-        </g>
-        <circle r="96" className="rim" />
-      </svg>
+        </svg>
+        <AnimatePresence mode="popLayout" initial={false}>
+          <motion.p
+            key={lost ? "lost" : level}
+            className="scale-bar"
+            initial={{ opacity: 0, y: 10, filter: "blur(6px)" }}
+            animate={{ opacity: 1, y: 0, filter: "blur(0px)" }}
+            exit={{ opacity: 0, y: -10, filter: "blur(6px)" }}
+            transition={{ duration: 0.28 }}
+          >
+            {lost ? "no signal" : tier.scale}
+          </motion.p>
+        </AnimatePresence>
+      </div>
       <ol className="ladder">
-        {TIERS.map((tier, i) => (
-          <li key={tier.name} data-at={i < level ? "past" : i > level ? "ahead" : "here"} style={{ "--tier": `var(--t${i})` } as React.CSSProperties}>
-            <span className="rung-name">{tier.name}</span>
-            <span className="rung-scale">{tier.scale}</span>
+        {TIERS.map((rung, i) => (
+          <li key={rung.name} data-at={placeOf(i, level)} style={tierVar(i)}>
+            <span className="rung-name">{rung.name}</span>
+            {legend && <span className="rung-verdict">{rung.verdict}</span>}
+            <span className="rung-points">{rung.points}</span>
           </li>
         ))}
       </ol>

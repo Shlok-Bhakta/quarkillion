@@ -9,20 +9,27 @@ Play: https://shlok-bhakta.github.io/quarkillion/
 Nobody's answers are collected, so "rare" can't mean "rare among players". Instead it comes from Wikidata:
 
 - **A prompt is a Wikidata category.** `catalog/catalog.json` lists them: a prompt, and the SPARQL pattern that selects its members (every sorting algorithm, every moon of Jupiter, every Turing Award winner).
-- **Its members are the answers.** Their names and aliases are what a typed answer is checked against, so "Au" is gold and "bubblesort" is bubble sort. A small typo in a long answer is forgiven.
-- **Fame is the sitelink count**: how many pages the answer has across Wikipedia's language editions and its sister sites (Wikiquote, Commons and the rest). Answers are ranked by it, and the rank decides the depth. The bands widen as they go down, so the first few answers everyone thinks of stay at the surface.
+- **Its members are the answers.** Their names and aliases are what a typed answer is checked against, so "Au" is gold and "bubblesort" is bubble sort. A small typo in a long answer is forgiven, and a near miss offers "Did you mean" chips as you type.
+- **Fame is the sitelink count**: how many pages the answer has across Wikipedia's language editions and its sister sites (Wikiquote, Commons and the rest).
+- **Rarity stands in for the crowd.** We assume people think of an answer in proportion to its fame cubed (recall is much more lopsided than Wikipedia coverage), and an answer's rarity is the share of those imagined guesses that would go at least as deep. "Top 3% obscure" means only 3 in 100 guesses would. The depth is read straight off it:
 
-| Depth | | Points |
-| --- | --- | --- |
-| Leaf | 🍃 | 10 |
-| Cell | 🦠 | 20 |
-| DNA | 🧬 | 35 |
-| Atom | ⚛️ | 55 |
-| Nucleus | 💥 | 80 |
-| Quark | ✨ | 100 |
-| Not on the list (three tries) | ⬛ | 0 |
+| Depth | Verdict | Rarity | Points |
+| --- | --- | --- | --- |
+| 🍃 Leaf | Surface level | over 50% | 10 |
+| 🦠 Cell | Common knowledge | 25–50% | 20 |
+| 🧬 DNA | Solid pick | 12–25% | 35 |
+| ⚛️ Atom | Nice pull | 5–12% | 55 |
+| 💥 Nucleus | Deep cut | 1.5–5% | 80 |
+| ✨ Quark | Galaxy brain | 1.5% or less | 100 |
+| ⬛ | Out of focus | not on the list | 0 |
 
-On some days one prompt adds a twist: the answer has to start with a given letter.
+Each prompt has a 30-second clock and three tries. When the clock runs out, whatever is typed is tried once more, and the prompt is lost if it's wrong. On some days one prompt adds a twist: the answer has to start with a given letter.
+
+Puzzle #1 (2026-12-01) was scored by rank before rarity existed, so its verdicts and percents don't always agree.
+
+## The look
+
+`src/stage/` draws the depths in three.js: a leaf, a cell, a DNA helix, an atom, a nucleus and three quarks, each twelve times smaller than the last and nested inside it, so diving is the camera zooming through. Everything is additive glowing lines, then bloom, then a CRT pass (scanlines, a slight barrel bulge, colour fringing, grain, and static when an answer misses). The canvas sits behind the page and lines up with the scope on whatever screen is showing. Without WebGL the page falls back to flat SVG drawings, and with reduced motion it doesn't animate.
 
 ## A day's puzzle
 

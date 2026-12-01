@@ -2,11 +2,11 @@ import { describe, expect, test } from "vitest";
 import { buildAnswers } from "../shared/build.ts";
 import { PROMPTS_PER_DAY } from "../shared/tiers.ts";
 import type { Day, RawAnswer } from "../shared/types.ts";
-import { guess, isDone, newGame, skip, statsOn, tiersOf, TRIES, triesLeft, wikiUrl } from "./game.ts";
+import { begin, guess, isDone, msLeft, newGame, SECONDS, skip, statsOn, tiersOf, timeUp, TRIES, triesLeft, wikiUrl } from "./game.ts";
 
 const raw = (label: string, links: number): RawAnswer => ({ id: label, label, links, title: label, aliases: [] });
 const answers = buildAnswers(
-  Array.from({ length: 30 }, (_, i) => raw(`answer ${i + 1}`, 100 - i)),
+  Array.from({ length: 30 }, (_, i) => raw(`answer ${i + 1}`, Math.round(1000 / (i + 1)))),
   {},
 );
 const day: Day = {
@@ -45,6 +45,34 @@ describe("a game", () => {
     expect(guess(game, day, "answer 2")).toBe(game);
     expect(skip(game)).toBe(game);
     expect(tiersOf(game)).toEqual([0, null, 0, null, 0, null, 0]);
+  });
+});
+
+describe("the clock", () => {
+  const T0 = 1_000_000;
+
+  test("it starts once per prompt and a reload doesn't restart it", () => {
+    const game = begin(newGame(), T0);
+    expect(msLeft(game, T0)).toBe(SECONDS * 1000);
+    expect(begin(game, T0 + 9000)).toBe(game);
+    expect(msLeft(game, T0 + 9000)).toBe((SECONDS - 9) * 1000);
+    expect(msLeft(game, T0 + SECONDS * 1000 + 5000)).toBe(0);
+  });
+
+  test("a wrong try keeps the clock running, and an answer stops it for the next prompt", () => {
+    const missed = guess(begin(newGame(), T0), day, "nope");
+    expect(missed.startedAt).toBe(T0);
+    const answered = guess(missed, day, "answer 1");
+    expect(answered.startedAt).toBeNull();
+    expect(begin(answered, T0 + 60_000).startedAt).toBe(T0 + 60_000);
+  });
+
+  test("when time runs out, what's typed counts if it's right and the prompt is lost if not", () => {
+    const game = guess(guess(begin(newGame(), T0), day, "nope"), day, "nope again");
+    expect(tiersOf(timeUp(game, day, "answer 30"))).toEqual([5]);
+    expect(tiersOf(timeUp(game, day, "answ"))).toEqual([null]);
+    expect(tiersOf(timeUp(game, day, ""))).toEqual([null]);
+    expect(timeUp(game, day, "").startedAt).toBeNull();
   });
 });
 

@@ -1,11 +1,15 @@
-import { useEffect, useState } from "react";
+import { motion } from "motion/react";
+import { useEffect, useState, type CSSProperties } from "react";
 import { shareText } from "../shared/share.ts";
-import { emojiOf, MAX_SCORE, pointsOf, scoreOf } from "../shared/tiers.ts";
+import { emojiOf, MAX_SCORE, MISS, percentText, pointsOf, rarityOf, scoreOf, TIERS } from "../shared/tiers.ts";
 import type { Day } from "../shared/types.ts";
 import { statsOn, tiersOf, wikiUrl, type Game } from "./game.ts";
+import { useTicked } from "./motion.ts";
 import { PromptText } from "./Play.tsx";
+import { Scope } from "./Scope.tsx";
 
 const pad = (n: number) => String(n).padStart(2, "0");
+const tierVar = (tier: number | null) => ({ "--tier": tier === null ? "var(--lost)" : `var(--t${tier})` }) as CSSProperties;
 
 function untilTomorrow(): string {
   const now = new Date();
@@ -49,12 +53,16 @@ function Wiki({ label, title }: { label: string; title: string | null }) {
   );
 }
 
+const Ticked = ({ value }: { value: number }) => <>{Math.round(useTicked(value, 1.1))}</>;
+
 export function Result({ day, game, today }: { day: Day; game: Game; today: string }) {
   const tiers = tiersOf(game);
   const text = shareText(day.number, tiers);
   const [copied, setCopied] = useState<"no" | "yes" | "failed">("no");
   const countdown = useCountdown();
   const stats = statsOn(today);
+  const deepest = Math.max(0, ...tiers.map((tier) => tier ?? 0));
+  const score = useTicked(scoreOf(tiers), 1.4);
 
   return (
     <div className="result">
@@ -63,48 +71,56 @@ export function Result({ day, game, today }: { day: Day; game: Game; today: stri
         <span className="number">#{day.number}</span>
       </header>
 
-      <div className="score" aria-label={`${scoreOf(tiers)} of ${MAX_SCORE}`}>
-        <output>{scoreOf(tiers)}</output>
-        <span>of {MAX_SCORE}</span>
+      <div className="hero">
+        <div className="score" aria-label={`${scoreOf(tiers)} of ${MAX_SCORE}`}>
+          <output>{Math.round(score)}</output>
+          <span>of {MAX_SCORE}</span>
+        </div>
+        <Scope level={deepest} />
       </div>
-      <p className="depths" aria-hidden="true">
-        {tiers.map(emojiOf).join("")}
-      </p>
 
-      <button
-        className="primary"
-        onClick={async () => setCopied((await copy(text)) ? "yes" : "failed")}
-        data-copied={copied === "yes" || undefined}
-      >
+      <ol className="depths" aria-label="Your seven depths">
+        {tiers.map((tier, i) => (
+          <motion.li key={i} style={tierVar(tier)} initial={{ opacity: 0, y: 18, rotateX: -80 }} animate={{ opacity: 1, y: 0, rotateX: 0 }} transition={{ delay: 0.25 + i * 0.09, type: "spring", stiffness: 300, damping: 18 }}>
+            {emojiOf(tier)}
+          </motion.li>
+        ))}
+      </ol>
+
+      <motion.button className="primary" onClick={async () => setCopied((await copy(text)) ? "yes" : "failed")} data-copied={copied === "yes" || undefined} whileTap={{ scale: 0.97 }}>
         {copied === "yes" ? "Copied" : "Copy result"}
-      </button>
+      </motion.button>
       {copied === "failed" && <textarea className="manual" readOnly value={text} rows={6} onFocus={(e) => e.target.select()} aria-label="Your result, to copy by hand" />}
 
       <ol className="recap">
         {day.prompts.map((prompt, i) => {
           const outcome = game.outcomes[i];
-          const common = prompt.answers[0];
-          const deepest = prompt.answers[prompt.answers.length - 1];
+          const obvious = prompt.answers[0];
+          const deepestAnswer = prompt.answers[prompt.answers.length - 1];
           return (
-            <li key={prompt.key} style={{ "--tier": outcome.tier === null ? "var(--lost)" : `var(--t${outcome.tier})` } as React.CSSProperties}>
+            <motion.li key={prompt.key} style={tierVar(outcome.tier)} initial={{ opacity: 0, x: -14 }} animate={{ opacity: 1, x: 0 }} transition={{ delay: 0.5 + i * 0.07, duration: 0.3 }}>
               <p className="recap-prompt">
                 <PromptText prompt={prompt} />
               </p>
               <p className="recap-answer">
-                <span>
-                  {emojiOf(outcome.tier)} {outcome.label ? <Wiki label={outcome.label} title={outcome.wiki} /> : "No answer"}
-                </span>
+                <span>{outcome.label ? <Wiki label={outcome.label} title={outcome.wiki} /> : "No answer"}</span>
                 <output>+{pointsOf(outcome.tier)}</output>
               </p>
-              <p className="recap-range">
-                Best known: <Wiki label={common.label} title={common.wiki} />. Deepest: <Wiki label={deepest.label} title={deepest.wiki} />.
+              <p className="recap-verdict">
+                <b>{outcome.tier === null ? MISS.verdict : TIERS[outcome.tier].verdict}</b>
+                {outcome.rank !== null && <> · top {percentText(rarityOf(outcome.rank, prompt.answers))} obscure</>}
               </p>
-            </li>
+              <p className="recap-range">
+                Most obvious: <Wiki label={obvious.label} title={obvious.wiki} />. Deepest: <Wiki label={deepestAnswer.label} title={deepestAnswer.wiki} />.
+              </p>
+            </motion.li>
           );
         })}
       </ol>
 
-      <p className="method">Fame is how many pages the answer has across Wikipedia's languages and its sister sites.</p>
+      <p className="method">
+        Fame is how many pages an answer has across Wikipedia's languages and sister sites. From it we guess how often people would think of each answer. "Top 5% obscure" means only 5 in 100 guesses would go as deep as yours.
+      </p>
 
       <dl className="stats">
         <div>
@@ -113,11 +129,15 @@ export function Result({ day, game, today }: { day: Day; game: Game; today: stri
         </div>
         <div>
           <dt>Streak</dt>
-          <dd>{stats.streak}</dd>
+          <dd>
+            <Ticked value={stats.streak} />
+          </dd>
         </div>
         <div>
           <dt>Best</dt>
-          <dd>{stats.best}</dd>
+          <dd>
+            <Ticked value={stats.best} />
+          </dd>
         </div>
       </dl>
     </div>

@@ -1,5 +1,5 @@
 import { keysFor, namesSomething, normalize, withoutParenthetical } from "./normalize.ts";
-import { tierOfRank } from "./tiers.ts";
+import { rarityOf, tierOfRarity } from "./tiers.ts";
 import type { Answer, CatalogEntry, Day, PackedAnswer, PackedDay, RawAnswer } from "./types.ts";
 
 export const MIN_ANSWERS = 20;
@@ -40,7 +40,7 @@ export function buildAnswers(rows: RawAnswer[], entry: Naming, letter: string | 
   const merged = mergeDuplicates(rows, entry).filter((row) => !letter || normalize(displayOf(row, entry)).startsWith(letter));
   const claimed = new Set(merged.map((row) => normalize(displayOf(row, entry))));
   let rank = 0;
-  return merged.map((row, i) => {
+  const ranked = merged.map((row, i): Answer => {
     if (i === 0 || row.links !== merged[i - 1].links) rank = i + 1;
     const label = displayOf(row, entry);
     const own = normalize(label);
@@ -48,8 +48,9 @@ export function buildAnswers(rows: RawAnswer[], entry: Naming, letter: string | 
       (key) => !claimed.has(key) && (!letter || key.startsWith(letter)),
     );
     for (const key of others) claimed.add(key);
-    return { label, tier: tierOfRank(rank, merged.length), rank, wiki: row.title, keys: [own, ...others] };
+    return { label, tier: 0, rank, wiki: row.title, keys: [own, ...others], links: row.links };
   });
+  return ranked.map((answer) => ({ ...answer, tier: tierOfRarity(rarityOf(answer.rank, ranked)) }));
 }
 
 const packWiki = (answer: Answer) => (answer.wiki === null ? "" : answer.wiki === answer.label ? "=" : answer.wiki);
@@ -61,6 +62,7 @@ export function pack(day: Day): PackedDay {
     prompts: day.prompts.map((prompt) => ({
       ...prompt,
       answers: prompt.answers.map((a): PackedAnswer => [a.label, a.tier, a.rank, packWiki(a), ...a.keys]),
+      ...(prompt.answers.every((a) => a.links !== undefined) ? { fame: prompt.answers.map((a) => a.links!) } : {}),
     })),
   };
 }
@@ -68,9 +70,16 @@ export function pack(day: Day): PackedDay {
 export function unpack(packed: PackedDay): Day {
   return {
     ...packed,
-    prompts: packed.prompts.map((prompt) => ({
+    prompts: packed.prompts.map(({ fame, ...prompt }) => ({
       ...prompt,
-      answers: prompt.answers.map(([label, tier, rank, wiki, ...keys]) => ({ label, tier, rank, wiki: unpackWiki(label, wiki), keys })),
+      answers: prompt.answers.map(([label, tier, rank, wiki, ...keys], i) => ({
+        label,
+        tier,
+        rank,
+        wiki: unpackWiki(label, wiki),
+        keys,
+        ...(fame ? { links: fame[i] } : {}),
+      })),
     })),
   };
 }

@@ -1,11 +1,13 @@
-import { useEffect, useState } from "react";
+import { MotionConfig } from "motion/react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { unpack } from "../shared/build.ts";
 import { localDay } from "../shared/days.ts";
 import type { Day, PackedDay } from "../shared/types.ts";
-import { guess, isDone, loadGame, saveGame, skip, type Game } from "./game.ts";
+import { begin, guess, isDone, loadGame, saveGame, skip, timeUp, type Game } from "./game.ts";
 import { Intro } from "./Intro.tsx";
 import { Play } from "./Play.tsx";
 import { Result } from "./Result.tsx";
+import { StageProvider } from "./stage/StageProvider.tsx";
 
 type Loaded = { state: "loading" } | { state: "failed" } | { state: "ready"; day: Day };
 
@@ -61,14 +63,25 @@ function useDay(today: string): Loaded {
 
 function Session({ day, today }: { day: Day; today: string }) {
   const [game, setGame] = useState<Game>(() => loadGame(day.day));
-  const [started, setStarted] = useState(() => game.outcomes.length > 0 || game.misses > 0);
+  const [started, setStarted] = useState(() => game.outcomes.length > 0 || game.misses > 0 || game.startedAt !== null);
   const [revealing, setRevealing] = useState(false);
+  const latest = useRef(game);
+  latest.current = game;
 
-  const play = (next: Game) => {
-    if (next.outcomes.length > game.outcomes.length) setRevealing(true);
-    setGame(next);
-    saveGame(day.day, next);
-  };
+  const play = useCallback(
+    (move: (game: Game) => Game) => {
+      const before = latest.current;
+      const next = move(before);
+      if (next === before) return;
+      latest.current = next;
+      if (next.outcomes.length > before.outcomes.length) setRevealing(true);
+      setGame(next);
+      saveGame(day.day, next);
+    },
+    [day.day],
+  );
+  const onBegin = useCallback(() => play((g) => begin(g, Date.now())), [play]);
+  const onTimeUp = useCallback((draft: string) => play((g) => timeUp(g, day, draft)), [play, day]);
 
   if (!started) return <Intro day={day} onStart={() => setStarted(true)} />;
   if (isDone(game) && !revealing) return <Result day={day} game={game} today={today} />;
@@ -77,8 +90,10 @@ function Session({ day, today }: { day: Day; today: string }) {
       day={day}
       game={game}
       revealing={revealing}
-      onGuess={(input) => play(guess(game, day, input))}
-      onSkip={() => play(skip(game))}
+      onBegin={onBegin}
+      onGuess={(input) => play((g) => guess(g, day, input))}
+      onSkip={() => play(skip)}
+      onTimeUp={onTimeUp}
       onNext={() => setRevealing(false)}
     />
   );
@@ -88,17 +103,21 @@ export function App() {
   const today = useToday();
   const loaded = useDay(today);
   return (
-    <main className="page">
-      {loaded.state === "ready" && <Session key={loaded.day.day} day={loaded.day} today={today} />}
-      {loaded.state === "failed" && (
-        <div className="notice" role="alert">
-          <h1 className="wordmark">Quarkillion</h1>
-          <p>Today's puzzle didn't load. Check your connection, then reload.</p>
-          <button className="primary" onClick={() => location.reload()}>
-            Reload
-          </button>
-        </div>
-      )}
-    </main>
+    <MotionConfig reducedMotion="user">
+      <StageProvider>
+        <main className="page">
+          {loaded.state === "ready" && <Session key={loaded.day.day} day={loaded.day} today={today} />}
+          {loaded.state === "failed" && (
+            <div className="notice" role="alert">
+              <h1 className="wordmark">Quarkillion</h1>
+              <p>Today's puzzle didn't load. Check your connection, then reload.</p>
+              <button className="primary" onClick={() => location.reload()}>
+                Reload
+              </button>
+            </div>
+          )}
+        </main>
+      </StageProvider>
+    </MotionConfig>
   );
 }
