@@ -4,9 +4,12 @@ import { TIERS, tierBounds } from "../shared/tiers.ts";
 import { cachedAnswers, readCatalog } from "./wikidata.ts";
 
 const only = new Set(process.argv.slice(2));
-const catalog = (await readCatalog()).filter((entry) => only.size === 0 || only.has(entry.key));
+const whole = await readCatalog();
+const catalog = whole.filter((entry) => only.size === 0 || only.has(entry.key));
+const unknown = [...only].filter((key) => !whole.some((entry) => entry.key === key));
 const seen = new Set<string>();
-let failed = 0;
+let failed = unknown.length;
+for (const key of unknown) console.log(`✗ ${key}: not in the catalog`);
 
 for (const entry of catalog) {
   if (seen.has(entry.key)) {
@@ -40,5 +43,5 @@ for (const entry of catalog) {
   }
 }
 
-console.log(`${catalog.length - failed}/${catalog.length} prompts are playable`);
-process.exitCode = failed && only.size === 0 ? 1 : 0;
+console.log(`${catalog.length + unknown.length - failed}/${catalog.length + unknown.length} prompts are playable`);
+process.exitCode = failed ? 1 : 0;

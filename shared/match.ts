@@ -23,11 +23,11 @@ function editDistance(a: string, b: string, limit: number): number {
 }
 
 const digitsOf = (text: string) => text.replace(/[^0-9]/g, "");
-const typosAllowed = (length: number) => (length >= 9 ? 2 : length >= 5 ? 1 : 0);
+const typosAllowed = (length: number) => (length >= 12 ? 2 : length >= 8 ? 1 : 0);
 
 export function findAnswer(input: string, prompt: Prompt): Answer | null {
   const typed = normalize(input);
-  if (!typed) return null;
+  if (!typed || (prompt.twist && !typed.startsWith(prompt.twist.toLowerCase()))) return null;
   for (const answer of prompt.answers) if (answer.keys.includes(typed)) return answer;
   const limit = typosAllowed(typed.length);
   if (limit === 0) return null;
@@ -36,8 +36,8 @@ export function findAnswer(input: string, prompt: Prompt): Answer | null {
   let closest = limit + 1;
   for (const answer of prompt.answers) {
     for (const key of answer.keys) {
-      if (key.length < 5 || digitsOf(key) !== digits) continue;
       const allowed = Math.min(limit, typosAllowed(key.length));
+      if (allowed === 0 || digitsOf(key) !== digits) continue;
       const distance = editDistance(typed, key, allowed);
       if (distance <= allowed && distance < closest) {
         closest = distance;

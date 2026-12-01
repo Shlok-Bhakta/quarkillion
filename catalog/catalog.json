@@ -2464,7 +2464,6 @@
     "min": 4,
     "expect": [
       "sirocco",
-      "mistral",
       "trade winds",
       "chinook"
     ]

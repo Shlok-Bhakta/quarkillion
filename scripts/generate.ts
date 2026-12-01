@@ -84,5 +84,3 @@ for (let offset = -DAYS_BEHIND; offset <= DAYS_AHEAD; offset++) {
   console.log(`${day} (#${dayNumber(day)})`);
   await generate(day, catalog, days);
 }
-const days = await writtenDays();
-await writeFile(new URL("index.json", DAYS), JSON.stringify({ first: days[0], last: days[days.length - 1] }));

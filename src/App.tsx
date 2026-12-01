@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useState } from "react";
 import { unpack } from "../shared/build.ts";
 import { localDay } from "../shared/days.ts";
 import type { Day, PackedDay } from "../shared/types.ts";
@@ -17,13 +17,31 @@ async function fetchJson<T>(url: string): Promise<T> {
   return (await response.json()) as T;
 }
 
+const RETRY_AFTER_MS = 1500;
+
 async function fetchDay(today: string): Promise<Day> {
   try {
     return unpack(await fetchJson<PackedDay>(dayUrl(today)));
   } catch {
-    const index = await fetchJson<{ first: string; last: string }>(dayUrl("index"));
-    return unpack(await fetchJson<PackedDay>(dayUrl(today < index.first ? index.first : index.last)));
+    await new Promise((resolve) => setTimeout(resolve, RETRY_AFTER_MS));
+    return unpack(await fetchJson<PackedDay>(dayUrl(today)));
   }
+}
+
+function useToday(): string {
+  const [today, setToday] = useState(() => localDay(new Date()));
+  useEffect(() => {
+    const check = () => {
+      if (document.visibilityState === "visible") setToday(localDay(new Date()));
+    };
+    document.addEventListener("visibilitychange", check);
+    window.addEventListener("pageshow", check);
+    return () => {
+      document.removeEventListener("visibilitychange", check);
+      window.removeEventListener("pageshow", check);
+    };
+  }, []);
+  return today;
 }
 
 function useDay(today: string): Loaded {
@@ -67,7 +85,7 @@ function Session({ day, today }: { day: Day; today: string }) {
 }
 
 export function App() {
-  const today = useMemo(() => localDay(new Date()), []);
+  const today = useToday();
   const loaded = useDay(today);
   return (
     <main className="page">

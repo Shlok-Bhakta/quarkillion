@@ -104,7 +104,7 @@ export function Result({ day, game, today }: { day: Day; game: Game; today: stri
         })}
       </ol>
 
-      <p className="method">Fame is how many language editions of Wikipedia have an article on the answer.</p>
+      <p className="method">Fame is how many pages the answer has across Wikipedia's languages and its sister sites.</p>
 
       <dl className="stats">
         <div>

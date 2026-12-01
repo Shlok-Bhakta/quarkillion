@@ -35,6 +35,12 @@ describe("normalize", () => {
     expect(normalize("R&D")).toBe("randd");
   });
 
+  test("Greek letters are kept, and a key of symbols alone names nothing", () => {
+    expect(normalize("μ+")).not.toBe(normalize("τ+"));
+    expect(normalize("Ω")).toBe("ω");
+    expect(keysFor(["antimuon", "+", "μ+"])).toEqual(["antimuon", "μ+"]);
+  });
+
   test("C, C++ and C# stay different answers", () => {
     expect(new Set([normalize("C"), normalize("C++"), normalize("C#")]).size).toBe(3);
   });
@@ -42,6 +48,7 @@ describe("normalize", () => {
   test("keys cover the bare name, the name without its category word, and a surname", () => {
     expect(keysFor(["bubble sort"], { strip: ["sort"] })).toEqual(["bubblesort", "bubble"]);
     expect(keysFor(["C (programming language)"])).toContain("c");
+    expect(keysFor(["Kruskal's algorithm"], { strip: ["algorithm"] })).toEqual(["kruskalsalgorithm", "kruskals", "kruskal"]);
     expect(keysFor(["Barbara Liskov"], { surname: true })).toContain("liskov");
     expect(keysFor(["Plato"], { surname: true })).toEqual(["plato"]);
   });
@@ -96,10 +103,25 @@ describe("building a prompt's answers", () => {
     expect(answers[1].keys).not.toContain("curie");
   });
 
+  test("an answer's own name is never taken by a more famous answer's alias", () => {
+    const answers = buildAnswers([raw("strange quark", 60, ["s quark"]), raw("squark", 5)], {});
+    expect(answers.find((a) => a.label === "squark")?.keys).toEqual(["squark"]);
+    expect(answers.find((a) => a.label === "strange quark")?.keys).toEqual(["strangequark"]);
+  });
+
   test("a letter twist keeps only answers starting with it and ranks them afresh", () => {
     const answers = buildAnswers(SORTS, {}, "b");
     expect(answers.map((a) => a.label)).toEqual(["bubble sort", "bogosort"]);
     expect(answers[0].rank).toBe(1);
+  });
+
+  test("under a letter twist, what's typed has to start with the letter too", () => {
+    const answers = buildAnswers([raw("PHP", 90, ["Hypertext Preprocessor", "PHP: Hypertext Preprocessor"])], {}, "p");
+    const prompt: Prompt = { key: "test", field: "cs", text: "Name a test", twist: "P", answers };
+    expect(answers[0].keys).toEqual(["php", "phphypertextpreprocessor"]);
+    expect(findAnswer("php", prompt)?.label).toBe("PHP");
+    expect(findAnswer("Hypertext Preprocessor", prompt)).toBeNull();
+    expect(findAnswer("hphypertextpreprocessor", prompt)).toBeNull();
   });
 
   test("only letters with enough answers can be a twist", () => {
@@ -129,8 +151,7 @@ describe("matching what was typed", () => {
     expect(label("quiksort")).toBe("quicksort");
     expect(label("insertoin sort")).toBe("insertion sort");
     expect(label("bogo sorte")).toBe("bogosort");
-    expect(label("bubbel")).toBe("bubble sort");
-    expect(label("bubl")).toBeNull();
+    expect(label("bubbel")).toBeNull();
   });
 
   test("a long wrong answer doesn't land on a short right one", () => {
@@ -138,6 +159,14 @@ describe("matching what was typed", () => {
     expect(findAnswer("linked list", structures)).toBeNull();
     expect(findAnswer("testosterone", structures)).toBeNull();
     expect(findAnswer("hash tabel", structures)?.label).toBe("hash table");
+  });
+
+  test("a different thing one letter away isn't a typo", () => {
+    const moons = promptOf([raw("Moon", 300, ["Earth I", "Luna"]), raw("Charon", 90, ["Pluto I"]), raw("boson", 80)]);
+    expect(findAnswer("Earth", moons)).toBeNull();
+    expect(findAnswer("Pluto", moons)).toBeNull();
+    expect(findAnswer("bison", moons)).toBeNull();
+    expect(findAnswer("Earth I", moons)?.label).toBe("Moon");
   });
 
   test("nonsense and blanks match nothing", () => {
@@ -150,7 +179,7 @@ describe("matching what was typed", () => {
     const missions = promptOf([raw("Apollo 11", 90), raw("Apollo 12", 60), raw("Voyager 1", 80), raw("Voyager 2", 70)]);
     expect(findAnswer("Apollo 12", missions)?.label).toBe("Apollo 12");
     expect(findAnswer("Appollo 13", missions)).toBeNull();
-    expect(findAnswer("Voyagr 2", missions)?.label).toBe("Voyager 2");
+    expect(findAnswer("Voyaegr 2", missions)?.label).toBe("Voyager 2");
   });
 });
 

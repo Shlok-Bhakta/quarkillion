@@ -10,7 +10,7 @@ Nobody's answers are collected, so "rare" can't mean "rare among players". Inste
 
 - **A prompt is a Wikidata category.** `catalog/catalog.json` lists them: a prompt, and the SPARQL pattern that selects its members (every sorting algorithm, every moon of Jupiter, every Turing Award winner).
 - **Its members are the answers.** Their names and aliases are what a typed answer is checked against, so "Au" is gold and "bubblesort" is bubble sort. A small typo in a long answer is forgiven.
-- **Fame is the sitelink count**: how many language editions of Wikipedia have an article on the answer. Answers are ranked by it, and the rank decides the depth. The bands widen as they go down, so the first few answers everyone thinks of stay at the surface.
+- **Fame is the sitelink count**: how many pages the answer has across Wikipedia's language editions and its sister sites (Wikiquote, Commons and the rest). Answers are ranked by it, and the rank decides the depth. The bands widen as they go down, so the first few answers everyone thinks of stay at the surface.
 
 | Depth | | Points |
 | --- | --- | --- |

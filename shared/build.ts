@@ -38,14 +38,17 @@ export function lettersWithEnough(rows: RawAnswer[], naming: Naming = {}): strin
 
 export function buildAnswers(rows: RawAnswer[], entry: Naming, letter: string | null = null): Answer[] {
   const merged = mergeDuplicates(rows, entry).filter((row) => !letter || normalize(displayOf(row, entry)).startsWith(letter));
-  const claimed = new Set<string>();
+  const claimed = new Set(merged.map((row) => normalize(displayOf(row, entry))));
   let rank = 0;
   return merged.map((row, i) => {
     if (i === 0 || row.links !== merged[i - 1].links) rank = i + 1;
     const label = displayOf(row, entry);
-    const keys = keysFor([label, row.label, ...(row.title ? [row.title] : []), ...row.aliases], entry).filter((key) => !claimed.has(key));
-    for (const key of keys) claimed.add(key);
-    return { label, tier: tierOfRank(rank, merged.length), rank, wiki: row.title, keys };
+    const own = normalize(label);
+    const others = keysFor([label, row.label, ...(row.title ? [row.title] : []), ...row.aliases], entry).filter(
+      (key) => !claimed.has(key) && (!letter || key.startsWith(letter)),
+    );
+    for (const key of others) claimed.add(key);
+    return { label, tier: tierOfRank(rank, merged.length), rank, wiki: row.title, keys: [own, ...others] };
   });
 }
 
