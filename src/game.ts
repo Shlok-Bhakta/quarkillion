@@ -1,9 +1,8 @@
 import { addDays } from "../shared/days.ts";
 import { findAnswer } from "../shared/match.ts";
-import { PROMPTS_PER_DAY, scoreOf } from "../shared/tiers.ts";
+import { PROMPTS_PER_DAY, scoreOf, tierOf } from "../shared/tiers.ts";
 import type { Day } from "../shared/types.ts";
 
-export const TRIES = 3;
 export const SECONDS = 30;
 
 export type Outcome = {
@@ -29,18 +28,17 @@ const gameKey = (day: string) => `quarkillion:day:${day}`;
 export const newGame = (): Game => ({ outcomes: [], misses: 0, startedAt: null });
 export const isDone = (game: Game) => game.outcomes.length >= PROMPTS_PER_DAY;
 export const tiersOf = (game: Game) => game.outcomes.map((outcome) => outcome.tier);
-export const triesLeft = (game: Game) => TRIES - game.misses;
 export const begin = (game: Game, now: number): Game => (game.startedAt === null && !isDone(game) ? { ...game, startedAt: now } : game);
 export const msLeft = (game: Game, now: number) => (game.startedAt === null ? SECONDS * 1000 : Math.max(0, SECONDS * 1000 - (now - game.startedAt)));
 
 export function guess(game: Game, day: Day, input: string): Game {
   if (isDone(game)) return game;
-  const answer = findAnswer(input, day.prompts[game.outcomes.length]);
+  const prompt = day.prompts[game.outcomes.length];
+  const answer = findAnswer(input, prompt);
   if (answer) {
-    const outcome = { label: answer.label, tier: answer.tier, rank: answer.rank, wiki: answer.wiki };
+    const outcome = { label: answer.label, tier: tierOf(answer, prompt.answers), rank: answer.rank, wiki: answer.wiki };
     return { outcomes: [...game.outcomes, outcome], misses: 0, startedAt: null };
   }
-  if (game.misses + 1 >= TRIES) return skip(game);
   return { ...game, misses: game.misses + 1 };
 }
 
@@ -50,7 +48,7 @@ export function skip(game: Game): Game {
 }
 
 export function timeUp(game: Game, day: Day, draft: string): Game {
-  const answered = guess({ ...game, misses: 0 }, day, draft);
+  const answered = guess(game, day, draft);
   return answered.outcomes.length > game.outcomes.length ? answered : skip(game);
 }
 

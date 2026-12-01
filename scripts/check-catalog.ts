@@ -1,6 +1,6 @@
 import { buildAnswers, MIN_ANSWERS, lettersWithEnough } from "../shared/build.ts";
 import { findAnswer } from "../shared/match.ts";
-import { TIERS } from "../shared/tiers.ts";
+import { QUARK, TIERS } from "../shared/tiers.ts";
 import { cachedAnswers, readCatalog } from "./wikidata.ts";
 
 const only = new Set(process.argv.slice(2));
@@ -31,7 +31,7 @@ for (const entry of catalog) {
         .map((a) => a.label)
         .join(", ");
     console.log(`${ok ? "✓" : "✗"} ${entry.key} [${entry.field}] "${entry.prompt}" ${answers.length} answers, per depth ${TIERS.map((_, t) => answers.filter((a) => a.tier === t).length).join("/")}`);
-    for (let tier = 0; tier < TIERS.length; tier++) console.log(`    ${TIERS[tier].emoji} ${sample(tier)}`);
+    for (let tier = 0; tier <= QUARK; tier++) console.log(`    ${TIERS[tier].emoji} ${sample(tier)}`);
     console.log(`    letters: ${lettersWithEnough(rows, entry).join("")}`);
     for (const expected of entry.expect ?? []) {
       const found = findAnswer(expected, prompt);

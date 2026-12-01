@@ -1,6 +1,6 @@
 # Quarkillion
 
-A daily STEM guessing game. Seven prompts ("Name a sorting algorithm"), one answer each. Any right answer scores, and the less famous it is, the deeper into matter it takes you: leaf, cell, DNA, atom, nucleus, quark.
+A daily STEM guessing game. Seven prompts ("Name a sorting algorithm"), one answer each. You start at the tree of knowledge, and every right answer zooms you in: the less famous it is, the further you go, through a leaf, its cells, one cell, DNA, an atom and its nucleus, down to a quark.
 
 Play: https://shlok-bhakta.github.io/quarkillion/
 
@@ -9,7 +9,7 @@ Play: https://shlok-bhakta.github.io/quarkillion/
 Nobody's answers are collected, so "rare" can't mean "rare among players". Instead it comes from Wikidata:
 
 - **A prompt is a Wikidata category.** `catalog/catalog.json` lists them: a prompt, and the SPARQL pattern that selects its members (every sorting algorithm, every moon of Jupiter, every Turing Award winner).
-- **Its members are the answers.** Their names and aliases are what a typed answer is checked against, so "Au" is gold and "bubblesort" is bubble sort. A small typo in a long answer is forgiven, and a near miss offers "Did you mean" chips as you type.
+- **Its members are the answers.** Their names and aliases are what a typed answer is checked against, so "Au" is gold and "bubblesort" is bubble sort. A small typo in a long answer is forgiven, and a near miss offers the one closest answer as a "Did you mean" chip as you type.
 - **Fame is the sitelink count**: how many pages the answer has across Wikipedia's language editions and its sister sites (Wikiquote, Commons and the rest).
 - **Rarity stands in for the crowd.** We assume people think of an answer in proportion to its fame cubed (recall is much more lopsided than Wikipedia coverage), and an answer's rarity is the share of those imagined guesses that land on your answer or on one less famous than it (answers exactly as famous as yours don't add to it, so a long flat tail can still reach the bottom depth). "Top 3% obscure" means only about 3 in 100 guesses go that deep. The depth is read straight off it:
 
@@ -21,15 +21,26 @@ Nobody's answers are collected, so "rare" can't mean "rare among players". Inste
 | ⚛️ Atom | Nice pull | 5–12% | 55 |
 | 💥 Nucleus | Deep cut | 1.5–5% | 80 |
 | ✨ Quark | Galaxy brain | 1.5% or less | 100 |
+| 🌌 Planck | One in a quarkillion | the rarest answer on the list | 150 |
 | ⬛ | Out of focus | not on the list | 0 |
 
-Each prompt has a 30-second clock and three tries. When the clock runs out, whatever is typed is tried once more, and the prompt is lost if it's wrong. On some days one prompt adds a twist: the answer has to start with a given letter.
+🌌 goes to the answer with the fewest sitelinks on the whole list, and to every answer tied with it. It's worked out when you answer, so it applies to every puzzle, old ones included.
+
+## The zoom
+
+Your points add up to how deep you are: every 100 points is one stop down, tree (0), leaf (100), leaf cells (200), cell (300), DNA (400), atom (500), nucleus (600) and quark (700). Seven galaxy-brain answers land exactly on the quark; 🌌 answers can carry you past it to the Planck length (800), where space itself foams. Between stops you're partway, and the readout shows the real width of what you're looking at.
+
+Each prompt has a 30-second clock, and you can guess as often as you like: a wrong guess only costs time. When the clock runs out, whatever is typed is tried once more, and the prompt is lost if it's wrong. On some days one prompt adds a twist: the answer has to start with a given letter.
 
 Puzzle #1 (2026-12-01) was scored by rank before rarity existed, so its verdicts and percents don't always agree.
 
 ## The look
 
-`src/stage/` draws the depths in three.js: a leaf, a cell, a DNA helix, an atom, a nucleus and three quarks, each twelve times smaller than the last and nested inside it, so diving is the camera zooming through. Everything is additive glowing lines, then bloom, then a CRT pass (scanlines, a slight barrel bulge, colour fringing, grain, and static when an answer misses). The canvas sits behind the page and lines up with the scope on whatever screen is showing. Without WebGL the page falls back to flat SVG drawings, and with reduced motion it doesn't animate.
+`src/stage/` draws one continuous world in three.js. Each scene is nested inside the last at the exact spot the camera zooms into, at its true size and angle: the tree holds the leaf, the leaf's surface is the honeycomb of cells, the middle cell is the plant cell with its nucleus, the nucleus holds a strand of DNA, one atom on it, its nucleus, one proton's three quarks, and under them the Planck foam. The next scene is already faintly there inside the current one, and the scenes cross-fade as you pass through, so it reads as one zoom.
+
+Everything is glowing lines, then a paint pass (lines smeared along a drifting flow field into brush strokes with bristles, redrawn eight times a second like hand-drawn animation, on paper grain), bloom, and a CRT pass (a curved screen with rounded corners, scanlines, an RGB phosphor mask, colour fringing, a rolling bar, grain, and static when an answer misses). A bezel over the page rounds the whole screen. Without WebGL the page falls back to flat SVG drawings, and with reduced motion it doesn't animate.
+
+On phones the answer box sits at the bottom, in thumb reach, and follows the keyboard up; the chip and Skip sit right above it and Next takes the box's place.
 
 ## A day's puzzle
 
@@ -47,9 +58,9 @@ Finishing copies this, which the crew's Dailies page reads:
 
 ```
 Quarkillion #12 🔬
-300
+350
 
-🧬💥🍃🦠⬛⚛️✨
+🧬💥🍃🦠⬛⚛️🌌
 
 https://shlok-bhakta.github.io/quarkillion
 ```

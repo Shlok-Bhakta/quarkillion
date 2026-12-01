@@ -1,5 +1,6 @@
 import { MotionConfig } from "motion/react";
 import { useCallback, useEffect, useRef, useState } from "react";
+import { flushSync } from "react-dom";
 import { unpack } from "../shared/build.ts";
 import { localDay } from "../shared/days.ts";
 import type { Day, PackedDay } from "../shared/types.ts";
@@ -88,7 +89,12 @@ function Session({ day, today }: { day: Day; today: string }) {
   );
   const late = (g: Game) => g.startedAt !== null && msLeft(g, Date.now()) === 0;
 
-  if (!started) return <Intro day={day} onStart={() => setStarted(true)} />;
+  const start = () => {
+    flushSync(() => setStarted(true));
+    document.querySelector<HTMLInputElement>(".entry input")?.focus();
+  };
+
+  if (!started) return <Intro day={day} onStart={start} />;
   if (isDone(game) && !revealing) return <Result day={day} game={game} today={today} />;
   return (
     <Play

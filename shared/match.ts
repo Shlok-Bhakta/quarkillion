@@ -48,16 +48,16 @@ export function findAnswer(input: string, prompt: Prompt): Answer | null {
   return found;
 }
 
-const SUGGESTIONS = 3;
 const PREFIX_SHARE = 0.6;
 const suggestTypos = (length: number) => (length >= 14 ? 3 : length >= 8 ? 2 : length >= 5 ? 1 : 0);
 
-export function suggest(input: string, prompt: Prompt): Answer[] {
+export function suggest(input: string, prompt: Prompt): Answer | null {
   const typed = normalize(input);
-  if (typed.length < 4 || (prompt.twist && !typed.startsWith(prompt.twist.toLowerCase()))) return [];
+  if (typed.length < 4 || (prompt.twist && !typed.startsWith(prompt.twist.toLowerCase()))) return null;
   const limit = suggestTypos(typed.length);
   const digits = digitsOf(typed);
-  const found: { answer: Answer; distance: number }[] = [];
+  let closest: Answer | null = null;
+  let closestDistance = Number.POSITIVE_INFINITY;
   for (const answer of prompt.answers) {
     let best = Number.POSITIVE_INFINITY;
     for (const key of answer.keys) {
@@ -72,11 +72,11 @@ export function suggest(input: string, prompt: Prompt): Answer[] {
         if (distance <= limit) best = Math.min(best, distance);
       }
     }
-    if (best <= limit || best === 0.5) found.push({ answer, distance: best });
-    if (answer.keys.includes(typed)) return [];
+    if (answer.keys.includes(typed)) return null;
+    if ((best <= limit || best === 0.5) && best < closestDistance) {
+      closest = answer;
+      closestDistance = best;
+    }
   }
-  return found
-    .sort((a, b) => a.distance - b.distance || a.answer.rank - b.answer.rank)
-    .slice(0, SUGGESTIONS)
-    .map(({ answer }) => answer);
+  return closest;
 }

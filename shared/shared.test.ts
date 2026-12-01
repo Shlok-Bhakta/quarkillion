@@ -6,7 +6,7 @@ import { keysFor, normalize } from "./normalize.ts";
 import { randomFrom, seedOf } from "./random.ts";
 import { fits, leastRecentFirst } from "./select.ts";
 import { shareText } from "./share.ts";
-import { percentText, rarityOf, scoreOf, tierOfRarity, TIERS } from "./tiers.ts";
+import { percentText, QUARK, rarityOf, scoreOf, tierOfRarity, TIERS } from "./tiers.ts";
 import type { CatalogEntry, Prompt, RawAnswer } from "./types.ts";
 
 const raw = (label: string, links: number, aliases: string[] = [], title: string | null = label): RawAnswer => ({ id: label, label, links, title, aliases });
@@ -67,8 +67,8 @@ describe("tiers", () => {
     const tiers = answers.map((a) => a.tier);
     expect(tiers).toEqual([...tiers].sort((a, b) => a - b));
     expect(tiers[0]).toBe(0);
-    expect(tiers[tiers.length - 1]).toBe(TIERS.length - 1);
-    expect(new Set(tiers).size).toBe(TIERS.length);
+    expect(tiers[tiers.length - 1]).toBe(QUARK);
+    expect(new Set(tiers).size).toBe(QUARK + 1);
   });
 
   test("rarity is the share of guesses that would go as deep, with recall growing as fame cubed", () => {
@@ -208,39 +208,45 @@ describe("did you mean", () => {
     [raw("quicksort", 58), raw("bubble sort", 56, ["sinking sort"]), raw("Kruskal's algorithm", 40), raw("heapsort", 39), raw("Zig", 30), raw("Zimbu", 2), raw("Apollo 11", 9), raw("Apollo 12", 8)],
     { strip: ["sort", "algorithm"] },
   );
-  const names = (typed: string) => suggest(typed, prompt).map((a) => a.label);
+  const names = (typed: string) => suggest(typed, prompt)?.label ?? null;
 
   test("a near miss offers the answer it's close to", () => {
-    expect(names("quiksort")).toEqual(["quicksort"]);
-    expect(names("kruskel")).toEqual(["Kruskal's algorithm"]);
-    expect(names("bubbel sort")).toEqual(["bubble sort"]);
-    expect(names("heepsort")).toEqual(["heapsort"]);
+    expect(names("quiksort")).toBe("quicksort");
+    expect(names("kruskel")).toBe("Kruskal's algorithm");
+    expect(names("bubbel sort")).toBe("bubble sort");
+    expect(names("heepsort")).toBe("heapsort");
+  });
+
+  test("only the closest answer is offered", () => {
+    const planets = promptOf([raw("Mars", 90), raw("Mercury", 80), raw("Marcy", 2)]);
+    expect(suggest("mercurx", planets)?.label).toBe("Mercury");
+    expect(suggest("marcyy", planets)?.label).toBe("Marcy");
   });
 
   test("most of a name typed so far offers the rest", () => {
-    expect(names("kruskals algo")).toEqual(["Kruskal's algorithm"]);
-    expect(names("quicks")).toEqual(["quicksort"]);
+    expect(names("kruskals algo")).toBe("Kruskal's algorithm");
+    expect(names("quicks")).toBe("quicksort");
   });
 
   test("a few letters never list what's out there", () => {
-    expect(names("zi")).toEqual([]);
-    expect(names("zim")).toEqual([]);
-    expect(names("qui")).toEqual([]);
-    expect(names("quic")).toEqual([]);
-    expect(names("sort")).toEqual([]);
+    expect(names("zi")).toBeNull();
+    expect(names("zim")).toBeNull();
+    expect(names("qui")).toBeNull();
+    expect(names("quic")).toBeNull();
+    expect(names("sort")).toBeNull();
   });
 
   test("numbers have to agree, and an answer already typed exactly offers nothing", () => {
-    expect(names("apollo 13")).toEqual([]);
-    expect(names("apollo 1")).toEqual([]);
-    expect(names("apollo 12")).toEqual([]);
-    expect(names("heapsort")).toEqual([]);
+    expect(names("apollo 13")).toBeNull();
+    expect(names("apollo 1")).toBeNull();
+    expect(names("apollo 12")).toBeNull();
+    expect(names("heapsort")).toBeNull();
   });
 
   test("under a letter twist only answers typed with that letter are offered", () => {
     const twisted: Prompt = { ...prompt, twist: "Q" };
-    expect(suggest("quiksort", twisted).map((a) => a.label)).toEqual(["quicksort"]);
-    expect(suggest("heepsort", twisted)).toEqual([]);
+    expect(suggest("quiksort", twisted)?.label).toBe("quicksort");
+    expect(suggest("heepsort", twisted)).toBeNull();
   });
 });
 

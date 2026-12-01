@@ -1,15 +1,16 @@
 import { motion } from "motion/react";
-import { useEffect, useState, type CSSProperties } from "react";
+import { useEffect, useState } from "react";
 import { shareText } from "../shared/share.ts";
-import { emojiOf, MAX_SCORE, MISS, percentText, pointsOf, rarityOf, scoreOf, TIERS } from "../shared/tiers.ts";
+import { emojiOf, MAX_SCORE, MISS, pointsOf, scoreOf, TIERS } from "../shared/tiers.ts";
 import type { Day } from "../shared/types.ts";
+import { DepthHud, Focus } from "./Focus.tsx";
 import { statsOn, tiersOf, wikiUrl, type Game } from "./game.ts";
+import { depthOf } from "./journey.ts";
 import { useTicked } from "./motion.ts";
-import { PromptText } from "./Play.tsx";
-import { Scope } from "./Scope.tsx";
+import { PromptText, rarityLine, rarityOfOutcome, tierVar } from "./Play.tsx";
+import { useJourney } from "./stage/StageProvider.tsx";
 
 const pad = (n: number) => String(n).padStart(2, "0");
-const tierVar = (tier: number | null) => ({ "--tier": tier === null ? "var(--lost)" : `var(--t${tier})` }) as CSSProperties;
 
 function untilTomorrow(): string {
   const now = new Date();
@@ -61,8 +62,8 @@ export function Result({ day, game, today }: { day: Day; game: Game; today: stri
   const [copied, setCopied] = useState<"no" | "yes" | "failed">("no");
   const countdown = useCountdown();
   const stats = statsOn(today);
-  const deepest = Math.max(0, ...tiers.map((tier) => tier ?? 0));
   const score = useTicked(scoreOf(tiers), 1.4);
+  useJourney(depthOf(tiers));
 
   return (
     <div className="result">
@@ -76,7 +77,9 @@ export function Result({ day, game, today }: { day: Day; game: Game; today: stri
           <output>{Math.round(score)}</output>
           <span>of {MAX_SCORE}</span>
         </div>
-        <Scope level={deepest} />
+        <Focus className="result-focus">
+          <DepthHud score={null} />
+        </Focus>
       </div>
 
       <ol className="depths" aria-label="Your seven depths">
@@ -107,8 +110,7 @@ export function Result({ day, game, today }: { day: Day; game: Game; today: stri
                 <output>+{pointsOf(outcome.tier)}</output>
               </p>
               <p className="recap-verdict">
-                <b>{outcome.tier === null ? MISS.verdict : TIERS[outcome.tier].verdict}</b>
-                {outcome.rank !== null && <> · top {percentText(rarityOf(outcome.rank, prompt.answers))} obscure</>}
+                <b>{outcome.tier === null ? MISS.verdict : TIERS[outcome.tier].verdict}</b> · {rarityLine(outcome, rarityOfOutcome(outcome, prompt))}
               </p>
               <p className="recap-range">
                 Most obvious: <Wiki label={obvious.label} title={obvious.wiki} />. Deepest: <Wiki label={deepestAnswer.label} title={deepestAnswer.wiki} />.
@@ -119,7 +121,7 @@ export function Result({ day, game, today }: { day: Day; game: Game; today: stri
       </ol>
 
       <p className="method">
-        Fame is how many pages an answer has across Wikipedia's languages and sister sites. From it we guess how often people would think of each answer. "Top 5% obscure" means only 5 in 100 guesses would go as deep as yours.
+        Fame is how many pages an answer has across Wikipedia's languages and sister sites. From it we guess how often people would think of each answer. "Top 5% obscure" means only 5 in 100 guesses would go as deep as yours. Every 100 points zooms one stop deeper, from the tree down to the quark, and 🌌 answers can take you past it.
       </p>
 
       <dl className="stats">
