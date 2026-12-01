@@ -1,4 +1,4 @@
-import { keysFor, normalize, withoutParenthetical } from "./normalize.ts";
+import { keysFor, namesSomething, normalize, withoutParenthetical } from "./normalize.ts";
 import { tierOfRank } from "./tiers.ts";
 import type { Answer, CatalogEntry, Day, PackedAnswer, PackedDay, RawAnswer } from "./types.ts";
 
@@ -15,7 +15,7 @@ export function mergeDuplicates(rows: RawAnswer[], naming: Naming = {}): RawAnsw
   for (const row of rows) {
     if (looksLikeId(row.label)) continue;
     const name = normalize(displayOf(row, naming));
-    if (!name) continue;
+    if (!namesSomething(name)) continue;
     const seen = byName.get(name);
     if (!seen) {
       byName.set(name, { ...row, aliases: [...row.aliases] });

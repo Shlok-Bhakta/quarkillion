@@ -45,18 +45,18 @@ function useToday(): string {
 }
 
 function useDay(today: string): Loaded {
-  const [loaded, setLoaded] = useState<Loaded>({ state: "loading" });
+  const [answer, setAnswer] = useState<{ today: string; loaded: Loaded } | null>(null);
   useEffect(() => {
     let current = true;
     fetchDay(today).then(
-      (day) => current && setLoaded({ state: "ready", day }),
-      () => current && setLoaded({ state: "failed" }),
+      (day) => current && setAnswer({ today, loaded: { state: "ready", day } }),
+      () => current && setAnswer({ today, loaded: { state: "failed" } }),
     );
     return () => {
       current = false;
     };
   }, [today]);
-  return loaded;
+  return answer?.today === today ? answer.loaded : { state: "loading" };
 }
 
 function Session({ day, today }: { day: Day; today: string }) {

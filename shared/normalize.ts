@@ -8,7 +8,7 @@ export function normalize(text: string): string {
     .replace(/[^a-z0-9+#\u03b1-\u03c9]+/g, "");
 }
 
-const namesSomething = (key: string) => /[a-z0-9\u03b1-\u03c9]/.test(key);
+export const namesSomething = (key: string) => /[a-z0-9\u03b1-\u03c9]/.test(key);
 
 export const withoutParenthetical = (text: string) => text.replace(/\s*\([^)]*\)\s*$/, "").trim();
 

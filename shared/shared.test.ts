@@ -87,6 +87,10 @@ describe("building a prompt's answers", () => {
     expect(merged.find((row) => row.label === "merge sort")).toMatchObject({ links: 50, aliases: expect.arrayContaining(["mergesort"]) });
   });
 
+  test("an entry named with symbols alone isn't an answer", () => {
+    expect(buildAnswers([raw("+", 9), raw("proton", 5, ["p+"])], {}).map((a) => a.label)).toEqual(["proton"]);
+  });
+
   test("answers are ranked by fame and ties share a rank", () => {
     const answers = buildAnswers([raw("a", 9), raw("b", 5), raw("c", 5), raw("d", 1)], {});
     expect(answers.map((a) => [a.label, a.rank])).toEqual([
