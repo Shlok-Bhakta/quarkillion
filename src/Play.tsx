@@ -91,8 +91,8 @@ export function Play(props: {
   game: Game;
   revealing: boolean;
   onBegin: () => void;
-  onGuess: (input: string) => void;
-  onSkip: () => void;
+  onGuess: (input: string, draft: string) => void;
+  onSkip: (draft: string) => void;
   onTimeUp: (draft: string, index: number, startedAt: number) => void;
   onNext: () => void;
 }) {
@@ -137,7 +137,7 @@ export function Play(props: {
   useEffect(clear, [game.outcomes.length]);
 
   const send = (text: string) => {
-    props.onGuess(text);
+    props.onGuess(text, draft);
     clear();
   };
 
@@ -157,7 +157,7 @@ export function Play(props: {
   const skip = () => {
     if (!armed) return setArmed(true);
     clear();
-    props.onSkip();
+    props.onSkip(draft);
   };
 
   return (

@@ -96,8 +96,8 @@ function Session({ day, today }: { day: Day; today: string }) {
       game={game}
       revealing={revealing}
       onBegin={onBegin}
-      onGuess={(input) => play((g) => (late(g) ? timeUp(g, day, input) : guess(g, day, input)))}
-      onSkip={() => play(skip)}
+      onGuess={(input, draft) => play((g) => (late(g) ? timeUp(g, day, draft) : guess(g, day, input)))}
+      onSkip={(draft) => play((g) => (late(g) ? timeUp(g, day, draft) : skip(g)))}
       onTimeUp={onTimeUp}
       onNext={() => setRevealing(false)}
     />

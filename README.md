@@ -11,7 +11,7 @@ Nobody's answers are collected, so "rare" can't mean "rare among players". Inste
 - **A prompt is a Wikidata category.** `catalog/catalog.json` lists them: a prompt, and the SPARQL pattern that selects its members (every sorting algorithm, every moon of Jupiter, every Turing Award winner).
 - **Its members are the answers.** Their names and aliases are what a typed answer is checked against, so "Au" is gold and "bubblesort" is bubble sort. A small typo in a long answer is forgiven, and a near miss offers "Did you mean" chips as you type.
 - **Fame is the sitelink count**: how many pages the answer has across Wikipedia's language editions and its sister sites (Wikiquote, Commons and the rest).
-- **Rarity stands in for the crowd.** We assume people think of an answer in proportion to its fame cubed (recall is much more lopsided than Wikipedia coverage), and an answer's rarity is the share of those imagined guesses that would go at least as deep. "Top 3% obscure" means only 3 in 100 guesses would. The depth is read straight off it:
+- **Rarity stands in for the crowd.** We assume people think of an answer in proportion to its fame cubed (recall is much more lopsided than Wikipedia coverage), and an answer's rarity is the share of those imagined guesses that land on your answer or on one less famous than it (answers exactly as famous as yours don't add to it, so a long flat tail can still reach the bottom depth). "Top 3% obscure" means only about 3 in 100 guesses go that deep. The depth is read straight off it:
 
 | Depth | Verdict | Rarity | Points |
 | --- | --- | --- | --- |
