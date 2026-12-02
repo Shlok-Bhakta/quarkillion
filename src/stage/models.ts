@@ -485,8 +485,7 @@ function atom(c: Palette): Model {
   core.scale.setScalar(1 / ZOOMS[5]);
   for (const [i, spot] of nucleonSpots().entries()) {
     const proton = i % 2 === 0;
-    b.add(b.wireBall(NUCLEON_RADIUS, 1, { color: proton ? c.orange : c.phosphor, opacity: proton ? 0.5 : 0.28 }), core).position.copy(spot);
-    b.add(b.ball(NUCLEON_RADIUS * 0.98, { color: proton ? c.orange : c.phosphor, opacity: proton ? 0.1 : 0.04 }), core).position.copy(spot);
+    b.add(b.wireBall(NUCLEON_RADIUS, 1, { color: proton ? c.orange : c.phosphor, opacity: proton ? 0.22 : 0.12 }), core).position.copy(spot);
   }
   b.add(new Points(b.cloud(900, (i) => inBall(i + 90, 1.05)), b.dots({ color: c.teal, opacity: 0.16 }, 0.014)));
   return {
@@ -515,9 +514,9 @@ function nucleus(c: Palette): Model {
   const nucleons = nucleonSpots().map((home, i) => {
     const proton = i % 2 === 0;
     const body = b.add(new Group(), core);
-    b.add(b.ball(NUCLEON_RADIUS * 0.98, { color: proton ? c.orange : c.phosphor, opacity: proton ? 0.1 : 0.04 }), body);
-    b.add(b.wireBall(NUCLEON_RADIUS, 1, { color: proton ? c.orange : c.phosphor, opacity: proton ? 0.5 : 0.28 }), body);
-    for (let q = 0; q < 3; q++) b.add(b.ball(0.03, { color: [c.orange, c.lime, c.blue][q], opacity: 0.9 }), body).position.set(...inBall(i * 3 + q + 40, NUCLEON_RADIUS * 0.6));
+    b.add(b.ball(NUCLEON_RADIUS * 0.98, { color: proton ? c.orange : c.phosphor, opacity: proton ? 0.035 : 0.015 }), body);
+    b.add(b.wireBall(NUCLEON_RADIUS, 1, { color: proton ? c.orange : c.phosphor, opacity: proton ? 0.22 : 0.12 }), body);
+    for (let q = 0; q < 3; q++) b.add(b.ball(0.025, { color: [c.orange, c.lime, c.blue][q], opacity: 0.55 }), body).position.set(...inBall(i * 3 + q + 40, NUCLEON_RADIUS * 0.6));
     return { body, home };
   });
   const sparks = b.add(new Points(b.cloud(300, (i) => inBall(i + 1500, 1.5)), b.dots({ color: c.amber, opacity: 0.4 }, 0.02)));
