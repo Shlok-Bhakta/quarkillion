@@ -29,6 +29,8 @@
 html {
   background: var(--void);
   -webkit-text-size-adjust: 100%;
+  overscroll-behavior: none;
+  touch-action: pan-y;
 }
 
 body {
@@ -40,6 +42,15 @@ body {
   line-height: 1.5;
   font-variation-settings: "wdth" 88;
   -webkit-font-smoothing: antialiased;
+  overscroll-behavior: none;
+  touch-action: pan-y;
+  -webkit-tap-highlight-color: transparent;
+  -webkit-touch-callout: none;
+  user-select: none;
+}
+
+input {
+  user-select: text;
 }
 
 body::after {
@@ -84,11 +95,12 @@ textarea {
 
 .stage {
   position: fixed;
-  inset: 0;
+  top: var(--view-top, 0px);
+  left: 0;
   z-index: 0;
   display: block;
-  width: 100vw;
-  height: 100lvh;
+  width: 100%;
+  height: var(--stage-height, 100lvh);
 }
 
 .page {
@@ -506,7 +518,10 @@ textarea {
 
 .scrim {
   position: fixed;
-  inset: 0;
+  top: var(--view-top, 0px);
+  right: 0;
+  left: 0;
+  height: var(--view-height, 100dvh);
   z-index: 0;
   background:
     linear-gradient(to bottom, rgb(0 0 0 / 0.55), transparent 26%, transparent 52%, rgb(0 0 0 / 0.72) 78%),
@@ -516,7 +531,10 @@ textarea {
 
 .bezel {
   position: fixed;
-  inset: 0;
+  top: var(--view-top, 0px);
+  right: 0;
+  left: 0;
+  height: var(--view-height, 100dvh);
   z-index: 6;
   border-radius: clamp(18px, 6vmin, 34px);
   box-shadow:
@@ -528,7 +546,9 @@ textarea {
 }
 
 html:has(.play),
-html:has(.play) body {
+html:has(.play) body,
+html:has(.intro),
+html:has(.intro) body {
   overflow: hidden;
   overscroll-behavior: none;
 }
@@ -565,8 +585,12 @@ html[data-keyboard] .play .prompt {
   font-size: clamp(19px, 5.4vw, 24px);
 }
 
-html[data-keyboard] .play .hud-gauge {
-  display: none;
+html[data-keyboard] .play .hud {
+  visibility: hidden;
+}
+
+html[data-keyboard] .play .focus-slot {
+  inset: -56px 0 0;
 }
 
 .focus {
@@ -706,11 +730,6 @@ html[data-keyboard] .play .hud-gauge {
   touch-action: manipulation;
 }
 
-.offer[data-nudged] {
-  border-color: var(--t1);
-  box-shadow: 0 0 16px color-mix(in srgb, var(--t1) 55%, transparent);
-}
-
 .primary:disabled {
   cursor: default;
 }
@@ -732,7 +751,7 @@ html[data-keyboard] .play .hud-gauge {
   }
 }
 
-@media (orientation: landscape) and (max-height: 520px) {
+@media (min-aspect-ratio: 4/3) and (max-height: 520px) {
   .page {
     max-width: none;
   }
@@ -782,16 +801,6 @@ html[data-keyboard] .play .hud-gauge {
 .offer-icon {
   margin-right: 8px;
   color: var(--t3);
-}
-
-.offer[data-nudged] {
-  animation: nudge 0.5s ease-in-out 2;
-}
-
-@keyframes nudge {
-  50% {
-    scale: 1.06;
-  }
 }
 
 .status s {

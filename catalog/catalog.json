@@ -579,8 +579,8 @@
     "where": "?e wdt:P106/wdt:P279* wd:Q82594; wdt:P31 wd:Q5.",
     "surname": true,
     "people": true,
-    "min": 35,
-    "limit": 500,
+    "min": 10,
+    "limit": 1500,
     "expect": [
       "alan turing",
       "knuth",
@@ -594,8 +594,8 @@
     "where": "?e wdt:P106/wdt:P279* wd:Q5482740; wdt:P31 wd:Q5.",
     "surname": true,
     "people": true,
-    "min": 30,
-    "limit": 500,
+    "min": 10,
+    "limit": 1500,
     "expect": [
       "linus torvalds",
       "ada lovelace",
@@ -871,8 +871,8 @@
     "where": "?e wdt:P106/wdt:P279* wd:Q170790; wdt:P31 wd:Q5.",
     "surname": true,
     "people": true,
-    "min": 45,
-    "limit": 500,
+    "min": 10,
+    "limit": 1500,
     "expect": [
       "euler",
       "gauss",
@@ -1113,7 +1113,7 @@
     "field": "physics",
     "prompt": "Name an SI unit",
     "where": "{ ?e wdt:P31/wdt:P279* wd:Q208469. } UNION { ?e wdt:P31/wdt:P279* wd:Q223662. }",
-    "min": 12,
+    "min": 10,
     "expect": [
       "metre",
       "kilogram",
@@ -1144,7 +1144,7 @@
     "field": "physics",
     "prompt": "Name a physical quantity",
     "where": "?e wdt:P31|wdt:P279 wd:Q107715.",
-    "min": 25,
+    "min": 10,
     "expect": [
       "mass",
       "energy",
@@ -1194,8 +1194,8 @@
     "where": "?e wdt:P106/wdt:P279* wd:Q169470; wdt:P31 wd:Q5.",
     "surname": true,
     "people": true,
-    "min": 55,
-    "limit": 500,
+    "min": 10,
+    "limit": 1500,
     "expect": [
       "einstein",
       "feynman",
@@ -1258,7 +1258,7 @@
     "field": "tech",
     "prompt": "Name a measuring instrument",
     "where": "?e wdt:P279+ wd:Q2041172.",
-    "min": 15,
+    "min": 10,
     "expect": [
       "thermometer",
       "barometer",
@@ -1272,7 +1272,7 @@
     "field": "tech",
     "prompt": "Name an electronic component",
     "where": "?e wdt:P279+ wd:Q11653.",
-    "min": 12,
+    "min": 10,
     "expect": [
       "resistor",
       "capacitor",
@@ -1319,8 +1319,8 @@
     "where": "?e wdt:P106/wdt:P279* wd:Q205375; wdt:P31 wd:Q5.",
     "surname": true,
     "people": true,
-    "min": 60,
-    "limit": 500,
+    "min": 10,
+    "limit": 1500,
     "expect": [
       "thomas edison",
       "nikola tesla",
@@ -1394,7 +1394,7 @@
     "field": "chem",
     "prompt": "Name an amino acid",
     "where": "?e (wdt:P31|wdt:P279)/wdt:P279* wd:Q8066.",
-    "min": 15,
+    "min": 10,
     "expect": [
       "glycine",
       "tryptophan",
@@ -1461,8 +1461,8 @@
     "where": "?e wdt:P106/wdt:P279* wd:Q593644; wdt:P31 wd:Q5.",
     "surname": true,
     "people": true,
-    "min": 50,
-    "limit": 500,
+    "min": 10,
+    "limit": 1500,
     "expect": [
       "marie curie",
       "mendeleev",
@@ -1529,7 +1529,7 @@
     "field": "chem",
     "prompt": "Name an acid",
     "where": "?e (wdt:P31|wdt:P279)/wdt:P279* wd:Q11158.",
-    "min": 20,
+    "min": 10,
     "strip": [
       "acid"
     ],
@@ -1595,7 +1595,7 @@
     "field": "bio",
     "prompt": "Name an infectious disease",
     "where": "?e (wdt:P31|wdt:P279)/wdt:P279* wd:Q18123741.",
-    "min": 30,
+    "min": 10,
     "letters": true,
     "expect": [
       "malaria",
@@ -1610,7 +1610,7 @@
     "field": "bio",
     "prompt": "Name a mental disorder",
     "where": "?e (wdt:P31|wdt:P279)/wdt:P279* wd:Q12135.",
-    "min": 25,
+    "min": 10,
     "strip": [
       "disorder"
     ],
@@ -1627,7 +1627,7 @@
     "field": "bio",
     "prompt": "Name a type of cancer",
     "where": "?e (wdt:P31|wdt:P279)/wdt:P279* wd:Q12078.",
-    "min": 15,
+    "min": 10,
     "strip": [
       "cancer"
     ],
@@ -1643,7 +1643,7 @@
     "field": "bio",
     "prompt": "Name a phylum",
     "where": "?e wdt:P105 wd:Q38348.",
-    "min": 20,
+    "min": 10,
     "titles": true,
     "expect": [
       "arthropoda",
@@ -1657,7 +1657,7 @@
     "field": "bio",
     "prompt": "Name an order of birds",
     "where": "?e wdt:P171* wd:Q5113; wdt:P105 wd:Q36602.",
-    "min": 15,
+    "min": 10,
     "titles": true,
     "expect": [
       "passeriformes",
@@ -1669,7 +1669,7 @@
     "field": "bio",
     "prompt": "Name a species of shark",
     "where": "?e wdt:P171* wd:Q7372; wdt:P105 wd:Q7432.",
-    "min": 15,
+    "min": 10,
     "strip": [
       "shark"
     ],
@@ -1686,7 +1686,7 @@
     "field": "bio",
     "prompt": "Name a whale or dolphin",
     "where": "?e wdt:P171* wd:Q160; wdt:P105 wd:Q7432.",
-    "min": 20,
+    "min": 10,
     "strip": [
       "whale",
       "dolphin"
@@ -1705,7 +1705,7 @@
     "field": "bio",
     "prompt": "Name a primate",
     "where": "?e wdt:P171* wd:Q7380; wdt:P105 wd:Q7432.",
-    "min": 25,
+    "min": 10,
     "titles": true,
     "expect": [
       "chimpanzee",
@@ -1718,7 +1718,7 @@
     "field": "bio",
     "prompt": "Name a species of wild cat",
     "where": "?e wdt:P171* wd:Q25265; wdt:P105 wd:Q7432.",
-    "min": 20,
+    "min": 10,
     "titles": true,
     "expect": [
       "lion",
@@ -1733,7 +1733,7 @@
     "field": "bio",
     "prompt": "Name a species in the dog family",
     "where": "?e wdt:P171* wd:Q25324; wdt:P105 wd:Q7432.",
-    "min": 20,
+    "min": 10,
     "titles": true,
     "expect": [
       "gray wolf",
@@ -1764,7 +1764,7 @@
     "field": "bio",
     "prompt": "Name a species of owl",
     "where": "?e wdt:P171* wd:Q25222; wdt:P105 wd:Q7432.",
-    "min": 20,
+    "min": 10,
     "strip": [
       "owl"
     ],
@@ -1780,7 +1780,7 @@
     "field": "bio",
     "prompt": "Name a species of turtle or tortoise",
     "where": "?e wdt:P171* wd:Q223044; wdt:P105 wd:Q7432.",
-    "min": 25,
+    "min": 10,
     "strip": [
       "turtle",
       "tortoise"
@@ -1797,7 +1797,7 @@
     "field": "bio",
     "prompt": "Name a crocodile or alligator species",
     "where": "?e wdt:P171* wd:Q25363; wdt:P105 wd:Q7432.",
-    "min": 15,
+    "min": 10,
     "strip": [
       "crocodile",
       "alligator",
@@ -1816,7 +1816,7 @@
     "field": "bio",
     "prompt": "Name a species of snake",
     "where": "?e wdt:P171* wd:Q25537662; wdt:P105 wd:Q7432.",
-    "min": 20,
+    "min": 10,
     "strip": [
       "snake"
     ],
@@ -1847,7 +1847,7 @@
     "field": "bio",
     "prompt": "Name a type of cell",
     "where": "?e (wdt:P31|wdt:P279)/wdt:P279* wd:Q189118.",
-    "min": 20,
+    "min": 10,
     "strip": [
       "cell"
     ],
@@ -1863,7 +1863,7 @@
     "field": "bio",
     "prompt": "Name a part of the brain",
     "where": "?e (wdt:P31|wdt:P279)/wdt:P279* wd:Q1620186.",
-    "min": 15,
+    "min": 10,
     "expect": [
       "cerebellum",
       "hippocampus",
@@ -1951,8 +1951,8 @@
     "where": "?e wdt:P106/wdt:P279* wd:Q864503; wdt:P31 wd:Q5.",
     "surname": true,
     "people": true,
-    "min": 50,
-    "limit": 500,
+    "min": 10,
+    "limit": 1500,
     "expect": [
       "darwin",
       "mendel",
@@ -2010,7 +2010,7 @@
     "field": "space",
     "prompt": "Name a moon",
     "where": "?e wdt:P31/wdt:P279* wd:Q2537.",
-    "min": 25,
+    "min": 10,
     "expect": [
       "moon",
       "titan",
@@ -2075,8 +2075,8 @@
     "where": "?e wdt:P106/wdt:P279* wd:Q11631; wdt:P31 wd:Q5.",
     "surname": true,
     "people": true,
-    "min": 40,
-    "limit": 500,
+    "min": 10,
+    "limit": 1500,
     "expect": [
       "neil armstrong",
       "yuri gagarin",
@@ -2143,7 +2143,7 @@
     "field": "space",
     "prompt": "Name a nebula",
     "where": "?e wdt:P31/wdt:P279* wd:Q42372.",
-    "min": 15,
+    "min": 10,
     "strip": [
       "nebula"
     ],
@@ -2158,7 +2158,7 @@
     "field": "space",
     "prompt": "Name an exoplanet",
     "where": "?e wdt:P31 wd:Q44559.",
-    "min": 20,
+    "min": 10,
     "expect": [
       "proxima centauri b",
       "kepler-22b",
@@ -2183,7 +2183,7 @@
     "field": "space",
     "prompt": "Name a comet",
     "where": "?e wdt:P31/wdt:P279* wd:Q3559.",
-    "min": 15,
+    "min": 10,
     "strip": [
       "comet"
     ],
@@ -2236,7 +2236,7 @@
     "field": "space",
     "prompt": "Name an observatory",
     "where": "?e wdt:P31/wdt:P279* wd:Q62832.",
-    "min": 20,
+    "min": 10,
     "strip": [
       "observatory"
     ],
@@ -2253,8 +2253,8 @@
     "where": "?e wdt:P106/wdt:P279* wd:Q11063; wdt:P31 wd:Q5.",
     "surname": true,
     "people": true,
-    "min": 55,
-    "limit": 500,
+    "min": 10,
+    "limit": 1500,
     "expect": [
       "galileo",
       "kepler",
@@ -2327,8 +2327,8 @@
     "field": "earth",
     "prompt": "Name a mineral",
     "where": "?e wdt:P31 wd:Q12089225.",
-    "min": 14,
-    "limit": 800,
+    "min": 10,
+    "limit": 1000,
     "letters": true,
     "expect": [
       "quartz",
@@ -2355,8 +2355,8 @@
     "field": "earth",
     "prompt": "Name a volcano",
     "where": "{ ?e wdt:P31/wdt:P279* wd:Q8072. } UNION { ?e wdt:P31/wdt:P279* wd:Q159954. }",
-    "min": 35,
-    "limit": 600,
+    "min": 10,
+    "limit": 1000,
     "strip": [
       "mount",
       "volcano"
@@ -2389,7 +2389,7 @@
     "field": "earth",
     "prompt": "Name a type of rock",
     "where": "?e (wdt:P31|wdt:P279)/wdt:P279* wd:Q8063.",
-    "min": 12,
+    "min": 10,
     "expect": [
       "granite",
       "basalt",
@@ -2404,7 +2404,7 @@
     "field": "earth",
     "prompt": "Name a type of landform",
     "where": "?e wdt:P279+ wd:Q271669.",
-    "min": 30,
+    "min": 10,
     "expect": [
       "mountain",
       "valley",

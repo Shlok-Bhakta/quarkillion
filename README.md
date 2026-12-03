@@ -9,7 +9,7 @@ Play: https://shlok-bhakta.github.io/quarkillion/
 Nobody's answers are collected, so "rare" can't mean "rare among players". Instead it comes from Wikidata:
 
 - **A prompt is a Wikidata category.** `catalog/catalog.json` lists them: a prompt, and the SPARQL pattern that selects its members (every sorting algorithm, every moon of Jupiter, every Turing Award winner).
-- **Its members are the answers.** Their names and aliases are what a typed answer is checked against, so "Au" is gold and "bubblesort" is bubble sort. A small typo in a long answer is forgiven, and a near miss offers the one closest answer as a "Did you mean" chip as you type.
+- **Its members are the answers.** Their names and aliases are what a typed answer is checked against, so "Au" is gold and "bubblesort" is bubble sort. A small typo in a long answer is forgiven. As you type, one chip offers the closest answer: from three letters once they're half of a name, from five letters for any name they start (typos included, so "terry dav" offers Terry A. Davis), most famous first. Enter or Dive takes the chip.
 - **Fame is the sitelink count**: how many pages the answer has across Wikipedia's language editions and its sister sites (Wikiquote, Commons and the rest).
 - **Rarity stands in for the crowd.** We assume people think of an answer in proportion to its fame cubed (recall is much more lopsided than Wikipedia coverage), and an answer's rarity is the share of those imagined guesses that land on your answer or on one less famous than it (answers exactly as famous as yours don't add to it, so a long flat tail can still reach the bottom depth). "Top 3% obscure" means only about 3 in 100 guesses go that deep. The depth is read straight off it:
 
@@ -38,9 +38,11 @@ Puzzle #1 (2026-12-01) was scored by rank before rarity existed, so its verdicts
 
 `src/stage/` draws one continuous world in three.js. Each scene is nested inside the last at the exact spot the camera zooms into, at its true size and angle: the tree holds the leaf, the leaf's surface is the honeycomb of cells, the middle cell is the plant cell with its nucleus, the nucleus holds a strand of DNA, one atom on it, its nucleus, one proton's three quarks, and under them the Planck foam. The next scene is already faintly there inside the current one, and the scenes cross-fade as you pass through, so it reads as one zoom.
 
-Everything is glowing lines, then a paint pass (lines smeared along a drifting flow field into brush strokes with bristles, redrawn eight times a second like hand-drawn animation, on paper grain), bloom, and a CRT pass (a curved screen with rounded corners, scanlines, an RGB phosphor mask, colour fringing, a rolling bar, grain, and static when an answer misses). A bezel over the page rounds the whole screen. Without WebGL the page falls back to flat SVG drawings, and with reduced motion it doesn't animate.
+Everything is glowing lines, then one screen pass that paints (lines smeared along a drifting flow field into brush strokes with bristles, redrawn eight times a second like hand-drawn animation, on paper grain), adds bloom, and plays CRT (a curved screen with rounded corners, colour fringing, a rolling bar, grain, and static when an answer misses). Scanlines are a CSS overlay at full resolution, and a bezel over the page rounds the whole screen. Without WebGL the page falls back to flat SVG drawings, and with reduced motion it doesn't animate.
 
-On phones the answer box sits at the bottom, in thumb reach, and follows the keyboard up; the chip and Skip sit right above it and Next takes the box's place.
+It's built for phones: the scene renders at 80% of CSS pixels (never device pixels) into one target, the bloom at a quarter of that, all noise comes from one small texture, and it draws at most 30 frames a second. If a phone still can't keep 24, it steps the resolution down (66%, 55%, 45%) until it can. In development `?quality=0.5` pins it.
+
+On phones the answer box sits at the bottom, in thumb reach. The screen (scene, bezel and all) is pinned to the part above the keyboard, so it follows the keyboard up instead of sliding under it, and while you type the scene grows behind the prompt. The chip and Skip sit right above the box and Next takes its place. The page can't be pinch-zoomed or dragged out of place; only the result page scrolls.
 
 ## A day's puzzle
 
@@ -86,7 +88,7 @@ npm run check-catalog                # the whole catalog
 ```
 
 - `where`: a SPARQL pattern binding `?e` to each answer.
-- `min`: the fewest sitelinks an answer needs (default 1). Raise it to drop obscure stubs.
+- `min`: the fewest sitelinks an answer needs (default 1). Keep it low: an answer someone knows but the list doesn't is the worst miss, while an extra obscure answer costs nothing. People prompts use 10 with a `limit` of 1500.
 - `limit`: the most answers kept, most famous first (default 1000).
 - `strip`: words a player can leave out ("bubble" for "bubble sort").
 - `surname` and `people`: for prompts about people. A surname alone is accepted, and a day has at most one of them.

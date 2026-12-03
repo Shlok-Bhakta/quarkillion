@@ -228,12 +228,29 @@ describe("did you mean", () => {
     expect(names("quicks")).toBe("quicksort");
   });
 
-  test("a few letters never list what's out there", () => {
+  test("a few letters offer a short name once half of it is typed, but never list what's out there", () => {
     expect(names("zi")).toBeNull();
-    expect(names("zim")).toBeNull();
+    expect(names("zim")).toBe("Zimbu");
+    expect(names("heap")).toBe("heapsort");
     expect(names("qui")).toBeNull();
     expect(names("quic")).toBeNull();
     expect(names("sort")).toBeNull();
+  });
+
+  test("five letters offer the most famous name they start, typos and all", () => {
+    expect(names("quick")).toBe("quicksort");
+    expect(names("bubbl")).toBe("bubble sort");
+    expect(names("qiuck")).toBe("quicksort");
+    expect(names("krusk")).toBe("Kruskal's algorithm");
+    expect(names("apollo")).toBe("Apollo 11");
+  });
+
+  test("a misremembered name with a dropped middle initial still finds the person", () => {
+    const programmers = promptOf([raw("Linus Torvalds", 120), raw("Terry A. Davis", 26), raw("Terence Tao", 90, ["Terry Tao"])], { surname: true });
+    expect(suggest("terry davis", programmers)?.label).toBe("Terry A. Davis");
+    expect(suggest("terry dav", programmers)?.label).toBe("Terry A. Davis");
+    expect(suggest("linus torvlads", programmers)?.label).toBe("Linus Torvalds");
+    expect(suggest("terry t", programmers)?.label).toBe("Terence Tao");
   });
 
   test("numbers have to agree, and an answer already typed exactly offers nothing", () => {
