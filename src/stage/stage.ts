@@ -222,7 +222,6 @@ export class Stage {
   private renders = 0;
   private judgedAt = 0;
   private resizePending = false;
-  renderedFrames = 0;
 
   constructor(canvas: HTMLCanvasElement, still: boolean) {
     this.canvas = canvas;
@@ -350,8 +349,9 @@ export class Stage {
     const width = this.canvas.clientWidth || innerWidth;
     const height = this.canvas.clientHeight || innerHeight;
     const slot = document.querySelector("[data-scope-slot]")?.getBoundingClientRect();
-    const wantX = slot ? (slot.left + slot.width / 2) / width : 0.5;
-    const wantY = slot ? (slot.top + slot.height / 2) / height : 0.6;
+    const origin = this.canvas.getBoundingClientRect();
+    const wantX = slot ? (slot.left - origin.left + slot.width / 2) / width : 0.5;
+    const wantY = slot ? (slot.top - origin.top + slot.height / 2) / height : 0.6;
     const wantRadius = slot ? Math.min(slot.width, slot.height) / 2 : Math.min(width, height) * 0.3;
     const blend = this.placed && !this.still ? ease : 1;
     this.centre.x += (wantX - this.centre.x) * blend;
@@ -402,7 +402,6 @@ export class Stage {
     this.screen.uniforms.uStatic.value = this.fuzz;
     this.draw();
     this.renders++;
-    this.renderedFrames++;
     this.judge(now);
   };
 }

@@ -217,6 +217,12 @@ describe("did you mean", () => {
     expect(names("heepsort")).toBe("heapsort");
   });
 
+  test("a name typed so far is offered over a different name it's two typos from", () => {
+    const gibbons = promptOf([raw("Western hoolock gibbon", 30, ["western hoolock"]), raw("Eastern hoolock gibbon", 20)]);
+    expect(findAnswer("eastern hoolock", gibbons)?.label).toBe("Western hoolock gibbon");
+    expect(suggest("eastern hoolock", gibbons)?.label).toBe("Eastern hoolock gibbon");
+  });
+
   test("only the closest answer is offered", () => {
     const planets = promptOf([raw("Mars", 90), raw("Mercury", 80), raw("Marcy", 2)]);
     expect(suggest("mercurx", planets)?.label).toBe("Mercury");
