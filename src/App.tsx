@@ -9,6 +9,7 @@ import { Intro } from "./Intro.tsx";
 import { Play } from "./Play.tsx";
 import { Result } from "./Result.tsx";
 import { StageProvider } from "./stage/StageProvider.tsx";
+import { useLockedView, useVisibleViewport } from "./viewport.ts";
 
 type Loaded = { state: "loading" } | { state: "failed" } | { state: "ready"; day: Day };
 
@@ -113,6 +114,8 @@ function Session({ day, today }: { day: Day; today: string }) {
 export function App() {
   const today = useToday();
   const loaded = useDay(today);
+  useVisibleViewport();
+  useLockedView();
   return (
     <MotionConfig reducedMotion="user">
       <StageProvider>

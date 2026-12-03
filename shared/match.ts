@@ -48,34 +48,57 @@ export function findAnswer(input: string, prompt: Prompt): Answer | null {
   return found;
 }
 
-const PREFIX_SHARE = 0.6;
-const suggestTypos = (length: number) => (length >= 14 ? 3 : length >= 8 ? 2 : length >= 5 ? 1 : 0);
+type Rows = [Int32Array, Int32Array, Int32Array];
+
+const rowsFor = (length: number): Rows => [new Int32Array(length + 1), new Int32Array(length + 1), new Int32Array(length + 1)];
+
+function prefixDistance(typed: string, key: string, limit: number, rows: Rows): number {
+  const beyond = limit + 1;
+  if (typed.length - key.length > limit) return beyond;
+  let [twoBack, previous, current] = rows;
+  for (let j = 0; j <= key.length; j++) previous[j] = j <= limit ? j : beyond;
+  for (let i = 1; i <= typed.length; i++) {
+    current.fill(beyond, 0, key.length + 1);
+    current[0] = i <= limit ? i : beyond;
+    let best = current[0];
+    for (let j = Math.max(1, i - limit); j <= Math.min(key.length, i + limit); j++) {
+      const cost = typed[i - 1] === key[j - 1] ? 0 : 1;
+      let value = Math.min(previous[j] + 1, current[j - 1] + 1, previous[j - 1] + cost);
+      if (i > 1 && j > 1 && typed[i - 1] === key[j - 2] && typed[i - 2] === key[j - 1]) value = Math.min(value, twoBack[j - 2] + 1);
+      current[j] = Math.min(value, beyond);
+      if (current[j] < best) best = current[j];
+    }
+    if (best > limit) return beyond;
+    [twoBack, previous, current] = [previous, current, twoBack];
+  }
+  let best = beyond;
+  for (let j = 0; j <= key.length; j++) if (previous[j] < best) best = previous[j];
+  return best;
+}
+
+const SUGGEST_FROM = 3;
+const ANY_PREFIX_FROM = 5;
+const SHORT_SHARE = 0.5;
+const suggestTypos = (length: number) => (length >= 13 ? 3 : length >= 8 ? 2 : length >= ANY_PREFIX_FROM ? 1 : 0);
 
 export function suggest(input: string, prompt: Prompt): Answer | null {
   const typed = normalize(input);
-  if (typed.length < 4 || (prompt.twist && !typed.startsWith(prompt.twist.toLowerCase()))) return null;
+  if (typed.length < SUGGEST_FROM || (prompt.twist && !typed.startsWith(prompt.twist.toLowerCase()))) return null;
+  if (prompt.answers.some((answer) => answer.keys.includes(typed))) return null;
   const limit = suggestTypos(typed.length);
   const digits = digitsOf(typed);
   let closest: Answer | null = null;
-  let closestDistance = Number.POSITIVE_INFINITY;
+  let closestDistance = limit + 1;
+  const rows = rowsFor(Math.max(0, ...prompt.answers.flatMap((answer) => answer.keys.map((key) => key.length))));
   for (const answer of prompt.answers) {
-    let best = Number.POSITIVE_INFINITY;
     for (const key of answer.keys) {
-      if (key === typed) {
-        best = Number.POSITIVE_INFINITY;
-        break;
+      if (digits && digitsOf(key) !== digits) continue;
+      if (typed.length < ANY_PREFIX_FROM && typed.length < key.length * SHORT_SHARE) continue;
+      const distance = prefixDistance(typed, key, limit, rows);
+      if (distance < closestDistance) {
+        closest = answer;
+        closestDistance = distance;
       }
-      if (digitsOf(key) !== digits) continue;
-      if (key.startsWith(typed) && typed.length >= key.length * PREFIX_SHARE) best = Math.min(best, 0.5);
-      else if (limit > 0) {
-        const distance = editDistance(typed, key, limit);
-        if (distance <= limit) best = Math.min(best, distance);
-      }
-    }
-    if (answer.keys.includes(typed)) return null;
-    if ((best <= limit || best === 0.5) && best < closestDistance) {
-      closest = answer;
-      closestDistance = best;
     }
   }
   return closest;

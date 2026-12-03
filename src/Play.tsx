@@ -9,7 +9,7 @@ import { msLeft, SECONDS, tiersOf, type Game, type Outcome } from "./game.ts";
 import { depthOf } from "./journey.ts";
 import { prefersStill, useTicked } from "./motion.ts";
 import { useJourney } from "./stage/StageProvider.tsx";
-import { buzz, useVisibleViewport } from "./viewport.ts";
+import { buzz } from "./viewport.ts";
 
 const LOW_MS = 8000;
 const NEXT_AFTER_MS = 700;
@@ -98,14 +98,12 @@ export function Play(props: {
   onNext: () => void;
 }) {
   const { day, game, revealing } = props;
-  useVisibleViewport();
   const index = revealing ? game.outcomes.length - 1 : game.outcomes.length;
   const prompt = day.prompts[index];
   const outcome = revealing ? game.outcomes[index] : null;
   const running = outcome === null;
   const [draft, setDraft] = useState("");
   const [armed, setArmed] = useState(false);
-  const [nudged, setNudged] = useState(false);
   const [missed, setMissed] = useState<string | null>(null);
   const input = useRef<HTMLInputElement>(null);
   const entry = useRef<HTMLFormElement>(null);
@@ -143,7 +141,6 @@ export function Play(props: {
   const clear = () => {
     setDraft("");
     setArmed(false);
-    setNudged(false);
     setMissed(null);
   };
 
@@ -161,8 +158,7 @@ export function Play(props: {
     event.preventDefault();
     const text = draft.trim();
     if (!text) return;
-    if (findAnswer(text, prompt) || !offer) send(text);
-    else setNudged(true);
+    send(findAnswer(text, prompt) || !offer ? text : offer.label);
   };
 
   const next = () => {
@@ -222,7 +218,6 @@ export function Play(props: {
                   type="button"
                   className="offer"
                   aria-label={`Did you mean ${offer.label}`}
-                  data-nudged={nudged || undefined}
                   onClick={() => send(offer.label)}
                   onPointerDown={(e) => e.preventDefault()}
                   initial={{ opacity: 0, y: 6 }}
@@ -254,7 +249,6 @@ export function Play(props: {
                 onChange={(e) => {
                   setDraft(e.target.value);
                   setArmed(false);
-                  setNudged(false);
                   setMissed(null);
                 }}
                 aria-label="Your answer"

@@ -17,6 +17,7 @@ export function useVisibleViewport() {
       tallest = Math.max(tallest, height);
       root.style.setProperty("--view-height", `${height}px`);
       root.style.setProperty("--view-top", `${view?.offsetTop ?? 0}px`);
+      root.style.setProperty("--stage-height", `${tallest}px`);
       root.toggleAttribute("data-keyboard", height < tallest * KEYBOARD_SHARE);
     };
     update();
@@ -28,6 +29,27 @@ export function useVisibleViewport() {
       view?.removeEventListener("scroll", update);
       removeEventListener("resize", update);
       root.removeAttribute("data-keyboard");
+    };
+  }, []);
+}
+
+const pageScrolls = () => {
+  const page = document.scrollingElement ?? document.documentElement;
+  return page.scrollHeight > page.clientHeight + 1 && getComputedStyle(document.body).overflowY !== "hidden";
+};
+
+export function useLockedView() {
+  useEffect(() => {
+    const stop = (event: Event) => event.preventDefault();
+    const move = (event: TouchEvent) => {
+      if (event.touches.length > 1 || !pageScrolls()) event.preventDefault();
+    };
+    const gestures = ["gesturestart", "gesturechange", "gestureend"];
+    for (const name of gestures) document.addEventListener(name, stop, { passive: false });
+    document.addEventListener("touchmove", move, { passive: false });
+    return () => {
+      for (const name of gestures) document.removeEventListener(name, stop);
+      document.removeEventListener("touchmove", move);
     };
   }, []);
 }
