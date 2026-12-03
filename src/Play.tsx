@@ -158,7 +158,7 @@ export function Play(props: {
     event.preventDefault();
     const text = draft.trim();
     if (!text) return;
-    send(findAnswer(text, prompt) || !offer ? text : offer.label);
+    send(offer ? offer.label : text);
   };
 
   const next = () => {
